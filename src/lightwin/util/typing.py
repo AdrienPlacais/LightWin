@@ -546,7 +546,16 @@ class DesignSpaceKw(TypedDict):
 
 
 class BeamKwargs(TypedDict):
-    """Holds all beam properties."""
+    """Holds all beam properties.
+
+    ``e_mev``, ``e_rest_mev``, ``f_bunch_mhz``, ``i_milli_a``, ``q_adim``,
+    ``sigma`` correspond to ``TOML`` configuration entries.
+
+    ``inv_e_rest_mev``, ``gamma_init``, ``omega_0_bunch``, ``lambda_bunch``,
+    ``q_over_m``, ``m_over_q`` are calculated from ``TOML``-provided
+    properties.
+
+    """
 
     e_mev: float
     e_rest_mev: float

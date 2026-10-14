@@ -153,7 +153,8 @@ def _process_toml(
     for key, value in config_keys.items():
         if value not in raw_toml:
             raise KeyError(
-                f"Expected table '{value}' for key '{key}' not found in the TOML file."
+                f"Expected table '{value}' for key '{key}' not found in the "
+                "TOML file."
             )
         toml_fulldict[key] = raw_toml[value]
 
