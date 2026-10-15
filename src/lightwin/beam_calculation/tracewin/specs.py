@@ -762,5 +762,5 @@ def _get_tracewin_executable(
         f"{simulation_type = } was not found in {this_machine_config = }"
     )
     executable = Path(this_machine_config[simulation_type])
-    assert executable.is_file, f"{executable = } was not found"
+    assert executable.is_file(), f"{executable = } was not found"
     return executable
