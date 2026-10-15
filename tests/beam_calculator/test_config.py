@@ -9,12 +9,16 @@ import pytest
 from pydantic import TypeAdapter, ValidationError
 
 from lightwin.beam_calculation.config import BeamCalculatorConfig
+from lightwin.beam_calculation.cy_envelope_1d.envelope_1d import CyEnvelope1D
+from lightwin.beam_calculation.cy_envelope_1d.util import CY_ENVELOPE1D_METHODS
 from lightwin.beam_calculation.envelope_1d.config import Envelope1DConfig
+from lightwin.beam_calculation.envelope_1d.envelope_1d import Envelope1D
 from lightwin.beam_calculation.envelope_1d.util import (
     ENVELOPE1D_METHODS,
     ENVELOPE1D_METHODS_T,
 )
 from lightwin.beam_calculation.envelope_3d.config import Envelope3DConfig
+from lightwin.beam_calculation.factory import _get_beam_calculator
 from lightwin.beam_calculation.specs import (
     BEAM_CALCULATOR_MONKEY_PATCHES,
     BEAM_CALCULATORS_CONFIGS,
@@ -162,6 +166,21 @@ def test_deprecated_flag_overrides_reference_phase_policy(
 def test_envelope1d_methods_literal_matches_tuple() -> None:
     """Check that ``ENVELOPE1D_METHODS_T`` lists ``ENVELOPE1D_METHODS``."""
     assert set(get_args(ENVELOPE1D_METHODS_T)) == set(ENVELOPE1D_METHODS)
+
+
+def test_cython_methods_match_python_methods() -> None:
+    """Check that ``flag_cython`` does not restrict the integration method."""
+    assert set(CY_ENVELOPE1D_METHODS) == set(ENVELOPE1D_METHODS)
+
+
+def test_envelope1d_cython_flag_selects_cython_class(tmp_path: Path) -> None:
+    """Check that ``flag_cython`` still selects ``CyEnvelope1D``."""
+    kwargs = _validate(
+        {"tool": "Envelope1D", "flag_cython": True}, tmp_path
+    ).to_legacy()
+    assert _get_beam_calculator(**kwargs) is CyEnvelope1D
+    kwargs["flag_cython"] = False
+    assert _get_beam_calculator(**kwargs) is Envelope1D
 
 
 def test_tracewin_cli_fields_match_legacy_specs() -> None:
