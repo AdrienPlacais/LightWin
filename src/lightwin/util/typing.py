@@ -176,8 +176,8 @@ ALLOWED_STATUS = (
 #: Different status for cavities
 STATUS_T = Literal[
     "compensate (in progress)",  # Trying to fit
-    "compensate (not ok)",  # Compensating, proper setting found
-    "compensate (ok)",  # Compensating, proper setting not found
+    "compensate (not ok)",  # Compensating, proper setting not found
+    "compensate (ok)",  # Compensating, proper setting found
     "failed",  # Cavity norm is 0
     "nominal",  # Cavity settings not changed from .dat
     "rephased (in progress)",  # Cavity ABSOLUTE phase changed; relative phase unchanged
@@ -211,7 +211,6 @@ GETTABLE_CAVITY_SETTINGS_T = (
         "phi_rf",
         "phi_s",
         "reference",
-        "rf_field",
         "status",
         "v_cav_mv",
     ]
@@ -293,8 +292,8 @@ CONCATENABLE_ELTS_T = (
     Literal[
         "aperture_flag", "field_map_filename", "field_map_folder", "geometry",
         "acceptance_energy", "field", "freq_cavity_mhz", "k_e", "omega_0_rf",
-        "acceptance_phi", "phi_ref", "phi_rf", "phi_s_func", "reference",
-        "rf_field", "status", "v_cav_mv",
+        "acceptance_phi", "phi_ref", "phi_rf", "phi_s", "reference",
+        "status", "v_cav_mv",
     ]
     | GETTABLE_ELT_T
     | REFERENCE_PHASES_T

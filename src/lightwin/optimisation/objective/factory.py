@@ -813,6 +813,7 @@ OBJECTIVE_PRESETS_T = Literal[
     "experimental",
     "rephased_ADS",
     "simple_ADS",
+    "sync_phase_as_objective_ADS",
 ]
 
 

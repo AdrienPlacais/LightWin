@@ -472,7 +472,7 @@ def corrector_at_exit(
 STRATEGIES_MAPPING = {
     "corrector at exit": corrector_at_exit,
     "global": global_compensation,
-    "global_downstream": global_downstream,
+    "global downstream": global_downstream,
     "k out of n": k_out_of_n,
     "l neighboring lattices": l_neighboring_lattices,
     "manual": manual,
