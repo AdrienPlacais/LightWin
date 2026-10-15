@@ -52,3 +52,4 @@ repos:
         additional_dependencies: [tomli]
         language_version: python3.12
         args: [--in-place, --config, ./pyproject.toml]
+        exclude: (^|/)(\w+_)?config\.py$
