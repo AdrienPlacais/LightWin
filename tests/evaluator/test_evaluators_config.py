@@ -6,6 +6,8 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
+pytestmark = pytest.mark.smoke
+
 from lightwin.config.table_spec import TableConfSpec
 from lightwin.evaluator.config import EvaluatorsConfig
 from lightwin.evaluator.specs import EVALUATORS_CONFIG

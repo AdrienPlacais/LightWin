@@ -8,6 +8,8 @@ from typing import Any, get_args
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
+pytestmark = pytest.mark.smoke
+
 from lightwin.beam_calculation.config import BeamCalculatorConfig
 from lightwin.beam_calculation.cy_envelope_1d.envelope_1d import CyEnvelope1D
 from lightwin.beam_calculation.cy_envelope_1d.util import CY_ENVELOPE1D_METHODS
@@ -55,6 +57,9 @@ def _assert_parity(table: dict[str, Any], folder: Path) -> None:
         assert new[key] == value, key
 
 
+# =============================================================================
+# Envelope 1D
+# =============================================================================
 @pytest.fixture
 def envelope1d_toml() -> dict[str, Any]:
     """Give an ``Envelope1D`` table, as read from a ``TOML``."""
@@ -68,6 +73,59 @@ def envelope1d_toml() -> dict[str, Any]:
     }
 
 
+@pytest.mark.envelope1d
+def test_envelope1d_parity(
+    envelope1d_toml: dict[str, Any], tmp_path: Path
+) -> None:
+    """Check parity with the legacy specs for ``Envelope1D``."""
+    _assert_parity(envelope1d_toml, tmp_path)
+
+
+def test_envelope1d_methods_literal_matches_tuple() -> None:
+    """Check that ``ENVELOPE1D_METHODS_T`` lists ``ENVELOPE1D_METHODS``."""
+    assert set(get_args(ENVELOPE1D_METHODS_T)) == set(ENVELOPE1D_METHODS)
+
+
+# =============================================================================
+# CyEnvelope 1D
+# =============================================================================
+def test_cython_methods_match_python_methods() -> None:
+    """Check that ``flag_cython`` does not restrict the integration method."""
+    assert set(CY_ENVELOPE1D_METHODS) == set(ENVELOPE1D_METHODS)
+
+
+def test_envelope1d_cython_flag_selects_cython_class(tmp_path: Path) -> None:
+    """Check that ``flag_cython`` still selects ``CyEnvelope1D``."""
+    kwargs = _validate(
+        {"tool": "Envelope1D", "flag_cython": True}, tmp_path
+    ).to_legacy()
+    assert _get_beam_calculator(**kwargs) is CyEnvelope1D
+    kwargs["flag_cython"] = False
+    assert _get_beam_calculator(**kwargs) is Envelope1D
+
+
+# =============================================================================
+# Envelope 3D
+# =============================================================================
+def test_envelope3d_parity(tmp_path: Path) -> None:
+    """Check parity with the legacy specs for ``Envelope3D``."""
+    table = {
+        "tool": "Envelope3D",
+        "n_steps_per_cell": 40,
+        "reference_phase_policy": "phi_0_abs",
+    }
+    _assert_parity(table, tmp_path)
+
+
+def test_envelope3d_rejects_cython(tmp_path: Path) -> None:
+    """Check that Cython cannot be asked for ``Envelope3D``."""
+    with pytest.raises(ValidationError):
+        _validate({"tool": "Envelope3D", "flag_cython": True}, tmp_path)
+
+
+# =============================================================================
+# TraceWin
+# =============================================================================
 @pytest.fixture
 def tracewin_toml(tmp_path: Path) -> dict[str, Any]:
     """Give a ``TraceWin`` table, as read from a ``TOML``."""
@@ -84,103 +142,11 @@ def tracewin_toml(tmp_path: Path) -> dict[str, Any]:
     }
 
 
-def test_envelope1d_parity(
-    envelope1d_toml: dict[str, Any], tmp_path: Path
-) -> None:
-    """Check parity with the legacy specs for ``Envelope1D``."""
-    _assert_parity(envelope1d_toml, tmp_path)
-
-
-def test_envelope3d_parity(tmp_path: Path) -> None:
-    """Check parity with the legacy specs for ``Envelope3D``."""
-    table = {
-        "tool": "Envelope3D",
-        "n_steps_per_cell": 40,
-        "reference_phase_policy": "phi_0_abs",
-    }
-    _assert_parity(table, tmp_path)
-
-
 def test_tracewin_parity(
     tracewin_toml: dict[str, Any], tmp_path: Path
 ) -> None:
     """Check parity with the legacy specs for ``TraceWin``."""
     _assert_parity(tracewin_toml, tmp_path)
-
-
-@pytest.mark.parametrize(
-    ("tool", "expected"),
-    [
-        ("Envelope1D", Envelope1DConfig),
-        ("envelope_1d", Envelope1DConfig),
-        ("Envelope_3D", Envelope3DConfig),
-        ("envelope3d", Envelope3DConfig),
-        ("tracewin", TraceWinConfig),
-    ],
-)
-def test_tool_spellings_select_the_model(
-    tool: str, expected: type, tracewin_toml: dict[str, Any], tmp_path: Path
-) -> None:
-    """Check that every accepted spelling selects the right model."""
-    table = tracewin_toml | {"tool": tool}
-    if expected is not TraceWinConfig:
-        table = {"tool": tool}
-    assert isinstance(_validate(table, tmp_path), expected)
-
-
-def test_tool_defaults_to_envelope1d(tmp_path: Path) -> None:
-    """Check that a table without ``tool`` is an ``Envelope1D``."""
-    config = _validate({}, tmp_path)
-    assert isinstance(config, Envelope1DConfig)
-    assert config.tool == "Envelope1D"
-
-
-def test_unknown_tool_is_rejected(tmp_path: Path) -> None:
-    """Check that an unknown tool raises a ``ValidationError``."""
-    with pytest.raises(ValidationError):
-        _validate({"tool": "Foo"}, tmp_path)
-
-
-def test_envelope_settings_have_defaults(tmp_path: Path) -> None:
-    """Check that ``method`` and ``n_steps_per_cell`` can be omitted."""
-    config = _validate({"tool": "Envelope1D"}, tmp_path)
-    assert config.method == "RK4"
-    assert config.n_steps_per_cell == 40
-
-
-def test_envelope3d_rejects_cython(tmp_path: Path) -> None:
-    """Check that Cython cannot be asked for ``Envelope3D``."""
-    with pytest.raises(ValidationError):
-        _validate({"tool": "Envelope3D", "flag_cython": True}, tmp_path)
-
-
-def test_deprecated_flag_overrides_reference_phase_policy(
-    envelope1d_toml: dict[str, Any], tmp_path: Path
-) -> None:
-    """Check that ``flag_phi_abs`` overrides ``reference_phase_policy``."""
-    envelope1d_toml["flag_phi_abs"] = True
-    config = _validate(envelope1d_toml, tmp_path)
-    assert config.reference_phase_policy == "phi_0_abs"
-
-
-def test_envelope1d_methods_literal_matches_tuple() -> None:
-    """Check that ``ENVELOPE1D_METHODS_T`` lists ``ENVELOPE1D_METHODS``."""
-    assert set(get_args(ENVELOPE1D_METHODS_T)) == set(ENVELOPE1D_METHODS)
-
-
-def test_cython_methods_match_python_methods() -> None:
-    """Check that ``flag_cython`` does not restrict the integration method."""
-    assert set(CY_ENVELOPE1D_METHODS) == set(ENVELOPE1D_METHODS)
-
-
-def test_envelope1d_cython_flag_selects_cython_class(tmp_path: Path) -> None:
-    """Check that ``flag_cython`` still selects ``CyEnvelope1D``."""
-    kwargs = _validate(
-        {"tool": "Envelope1D", "flag_cython": True}, tmp_path
-    ).to_legacy()
-    assert _get_beam_calculator(**kwargs) is CyEnvelope1D
-    kwargs["flag_cython"] = False
-    assert _get_beam_calculator(**kwargs) is Envelope1D
 
 
 def test_tracewin_cli_fields_match_legacy_specs() -> None:
@@ -245,3 +211,75 @@ def test_tracewin_invalid_arguments_are_rejected(
     """Check range constraints and the removal of ``upgrade``."""
     with pytest.raises(ValidationError):
         _validate(tracewin_toml | {key: value}, tmp_path)
+
+
+# =============================================================================
+# Combined
+# =============================================================================
+@pytest.mark.parametrize(
+    ("tool", "expected"),
+    [
+        pytest.param("Envelope1D", Envelope1DConfig, id="envelope1d"),
+        pytest.param(
+            "envelope_1d",
+            Envelope1DConfig,
+            id="envelope1d_underscore",
+            marks=pytest.mark.envelope1d,
+        ),
+        pytest.param(
+            "Envelope_3D",
+            Envelope3DConfig,
+            id="envelope3d_underscore",
+            marks=pytest.mark.envelope3d,
+        ),
+        pytest.param(
+            "envelope3d",
+            Envelope3DConfig,
+            id="envelope3d",
+            marks=pytest.mark.envelope3d,
+        ),
+        pytest.param(
+            "tracewin",
+            TraceWinConfig,
+            id="tracewin",
+            marks=pytest.mark.tracewin,
+        ),
+    ],
+)
+def test_tool_spellings_select_the_model(
+    tool: str, expected: type, tracewin_toml: dict[str, Any], tmp_path: Path
+) -> None:
+    """Check that every accepted spelling selects the right model."""
+    table = tracewin_toml | {"tool": tool}
+    if expected is not TraceWinConfig:
+        table = {"tool": tool}
+    assert isinstance(_validate(table, tmp_path), expected)
+
+
+def test_tool_defaults_to_envelope1d(tmp_path: Path) -> None:
+    """Check that a table without ``tool`` is an ``Envelope1D``."""
+    config = _validate({}, tmp_path)
+    assert isinstance(config, Envelope1DConfig)
+    assert config.tool == "Envelope1D"
+
+
+def test_unknown_tool_is_rejected(tmp_path: Path) -> None:
+    """Check that an unknown tool raises a ``ValidationError``."""
+    with pytest.raises(ValidationError):
+        _validate({"tool": "Foo"}, tmp_path)
+
+
+def test_envelope_settings_have_defaults(tmp_path: Path) -> None:
+    """Check that ``method`` and ``n_steps_per_cell`` can be omitted."""
+    config = _validate({"tool": "Envelope1D"}, tmp_path)
+    assert config.method == "RK4"
+    assert config.n_steps_per_cell == 40
+
+
+def test_deprecated_flag_overrides_reference_phase_policy(
+    envelope1d_toml: dict[str, Any], tmp_path: Path
+) -> None:
+    """Check that ``flag_phi_abs`` overrides ``reference_phase_policy``."""
+    envelope1d_toml["flag_phi_abs"] = True
+    config = _validate(envelope1d_toml, tmp_path)
+    assert config.reference_phase_policy == "phi_0_abs"

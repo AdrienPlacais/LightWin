@@ -7,6 +7,8 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
+pytestmark = pytest.mark.smoke
+
 from lightwin.core import files_config
 from lightwin.core.files_config import FilesConfig, set_up_files
 from lightwin.core.files_specs import FILES_CONFIG, FilesTableConfSpec

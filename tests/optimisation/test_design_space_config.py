@@ -8,6 +8,8 @@ from typing import Any
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
+pytestmark = pytest.mark.smoke
+
 from lightwin.optimisation.design_space_config import (
     DesignSpaceCalculated,
     DesignSpaceConfig,

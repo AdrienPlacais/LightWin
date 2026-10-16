@@ -5,6 +5,8 @@ from typing import Any, Literal, Union, get_args, get_origin
 
 import pytest
 
+pytestmark = pytest.mark.smoke
+
 from lightwin.optimisation.design_space.factory import (
     DESIGN_SPACE_FACTORY_PRESETS,
 )

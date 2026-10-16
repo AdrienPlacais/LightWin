@@ -4,6 +4,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+
+pytestmark = pytest.mark.smoke
 from pydantic import ValidationError
 
 from lightwin.config.base import Table, TomlFile

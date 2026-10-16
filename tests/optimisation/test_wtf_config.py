@@ -7,6 +7,8 @@ from typing import Any, get_args
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
+pytestmark = pytest.mark.smoke
+
 from lightwin.config.table_spec import TableConfSpec
 from lightwin.failures.strategy import STRATEGIES_MAPPING
 from lightwin.optimisation.wtf_config import (

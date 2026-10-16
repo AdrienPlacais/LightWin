@@ -8,6 +8,7 @@ import numpy as np
 import pytest
 from pydantic import ValidationError
 
+pytestmark = pytest.mark.smoke
 from lightwin.core.beam_config import BeamConfig
 from lightwin.core.beam_specs import BEAM_CONFIG, BeamTableConfSpec
 
