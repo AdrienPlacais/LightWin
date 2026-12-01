@@ -13,6 +13,7 @@ Submodules
    :maxdepth: 5
 
    lightwin.beam_calculation.envelope_3d.beam_parameters_factory
+   lightwin.beam_calculation.envelope_3d.config
    lightwin.beam_calculation.envelope_3d.element_envelope3d_parameters
    lightwin.beam_calculation.envelope_3d.element_envelope3d_parameters_factory
    lightwin.beam_calculation.envelope_3d.envelope_3d

@@ -1,3 +1,6 @@
 Entry,Type,Description,Mandatory?,Allowed values
-`failed`,`list`,"Index/name of failed cavities. For manual strategy, it must be a 3D list.",✅,
-`compensating_manual`,`list`,"Index/name of compensating cavities cavities. Must be a 3D list, which two first level lengths must match the ones of `failed`.",✅,
+`strategy`,`str`,How compensating cavities are selected.,✅,`manual`
+`failed`,`FailedNested`,"Failed cavities, as a 3D list.",✅,
+`compensating_manual`,`FailedNested`,"Compensating cavities, as a 3D list.
+
+The two first lengths must match the ones of ``failed``.",✅,

@@ -13,6 +13,8 @@ Submodules
    :maxdepth: 5
 
    lightwin.beam_calculation.tracewin.beam_parameters_factory
+   lightwin.beam_calculation.tracewin.cli_config
+   lightwin.beam_calculation.tracewin.config
    lightwin.beam_calculation.tracewin.element_tracewin_parameters
    lightwin.beam_calculation.tracewin.element_tracewin_parameters_factory
    lightwin.beam_calculation.tracewin.machine_config_specs

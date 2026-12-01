@@ -1,5 +1,12 @@
 Entry,Type,Description,Mandatory?,Allowed values
-`tie_politics`,`str`,How to select the compensating elements when several are equidistant to the failure.,❌,"`upstream first`, `downstream first`"
-`shift`,`int`,Distance increase for downstream elements (`shift < 0`) or upstream elements (`shift > 0`). Used to have a window of compensating cavities which is not centered around the failed elements.,❌,
+`failed`,`Failed`,Failed cavities. A 1D list is allowed for automatic studies.,✅,
+`tie_politics`,`str`,Policy for equidistant elements; ``None``: the strategy decides.,❌,"`upstream first`, `downstream first`"
+`shift`,`int`,"Shift of the window of compensating cavities.
+
+Distance increase for downstream elements (``shift < 0``) or upstream
+elements (``shift > 0``).",❌,
+`strategy`,`str`,How compensating cavities are selected.,✅,`l neighboring lattices`
 `l`,`int`,Number of compensating lattices per failed cavity.,✅,
-`min_number_of_cavities_in_lattice`,`int`,"Minimum number of compensating cavities in the lattice; when a lattice does not reach this number, we use it anyway for compensation, but we also take another lattice. Designed to remove the lattices that do not have any cavity.",❌,
+`min_number_of_cavities_in_lattice`,`int`,"Minimum number of compensating cavities in a lattice.
+
+A lattice below this number is used anyway, but we also take another one.",❌,

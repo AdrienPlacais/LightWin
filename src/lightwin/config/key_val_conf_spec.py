@@ -11,8 +11,6 @@ from typing import Any, Literal
 from lightwin.config.helper import find_path
 from lightwin.config.toml_formatter import format_for_toml
 
-CSV_HEADER = ["Entry", "Type", "Description", "Mandatory?", "Allowed values"]
-
 
 @dataclass
 class KeyValConfSpec:
