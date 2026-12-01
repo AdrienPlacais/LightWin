@@ -22,6 +22,14 @@ class SimplestConfig(Table):
     beam_calculator: BeamCalculatorConfig
     """First beam calculator, used for optimisation."""
 
+    def to_legacy(self) -> dict[str, dict[str, Any]]:
+        """Format the configuration object as the old ones."""
+        return {
+            name: table.to_legacy()
+            for name in type(self).model_fields
+            if (table := getattr(self, name)) is not None
+        }
+
 
 class Config(SimplestConfig):
     """Full configuration."""
@@ -36,16 +44,3 @@ class Config(SimplestConfig):
     """Variables and constraints of the optimisation."""
     wtf: WtfConfig | None = None
     """What to fail and fit."""
-
-    def to_legacy(self) -> dict[str, dict[str, Any]]:
-        """Dump as the old ``ConfigKw``: one dictionary per table.
-
-        Absent tables are not in the output, so ``"wtf" in config`` keeps
-        working. To remove with the bridge.
-
-        """
-        return {
-            name: table.to_legacy()
-            for name in type(self).model_fields
-            if (table := getattr(self, name)) is not None
-        }

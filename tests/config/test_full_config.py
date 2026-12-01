@@ -162,19 +162,15 @@ def test_parity_with_legacy_process_config(tmp_path: Path) -> None:
     }
     override = {"files": {"project_folder": tmp_path / "results"}}
 
-    legacy = process_config(
-        _TOML, config_keys, override=override, conf_specs_t=ConfSpec
-    )
-
-    tables = _process_toml(
+    legacy = _process_toml(
         copy.deepcopy(_RAW),
         config_keys,
         warn_mismatch=False,
         override=override,
     )
-    new = Config.model_validate(
-        tables, context={"toml_folder": _FOLDER}
-    ).to_legacy()
+    assert ConfSpec(**config_keys).prepare(legacy, toml_folder=_FOLDER)
+
+    new = process_config(_TOML, config_keys, override=override)
 
     assert set(new) == set(legacy)
     for name, table in legacy.items():

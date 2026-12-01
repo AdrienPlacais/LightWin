@@ -8,9 +8,11 @@ import tomllib
 from importlib import resources
 from importlib.resources.abc import Traversable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
+from lightwin.config.full_config import Config, SimplestConfig
 from lightwin.config.full_specs import ConfSpec
+from lightwin.core.files_config import set_up_files
 from lightwin.util.typing import ConfigKw
 
 
@@ -27,7 +29,7 @@ def process_config(
     config_keys: dict[str, str],
     warn_mismatch: bool = False,
     override: dict[str, dict[str, Any]] | None = None,
-    conf_specs_t: type[ConfSpec] = ConfSpec,
+    config_t: type[SimplestConfig] = Config,
 ) -> ConfigKw:
     """Load and test the configuration file.
 
@@ -43,7 +45,7 @@ def process_config(
         Raise a warning if a key in a ``override`` sub-dict is not found.
     override :
         To override entries in the ``TOML``.
-    conf_specs_t :
+    config_t :
         The specifications that the ``TOML`` must match to be accepted.
 
     Returns
@@ -51,23 +53,52 @@ def process_config(
         A dictionary holding all the keyword arguments that will be passed to
         LightWin objects, eg ``beam_calculator`` will be passed to |BC|.
 
+    Raises
+    ------
+    pydantic.ValidationError
+        If the configuration is invalid.
+
     """
     raw_toml = _load_toml(toml_path)
     toml_fulldict = _process_toml(
         raw_toml, config_keys, warn_mismatch=warn_mismatch, override=override
     )
 
-    conf_specs = conf_specs_t(**config_keys)
     if isinstance(toml_path, str):
         toml_path = Path(toml_path)
 
     if isinstance(toml_path, Path):
-        conf_specs.prepare(toml_fulldict, toml_folder=toml_path.parent)
-        return toml_fulldict
+        config = _build(toml_fulldict, toml_path, config_t)
+        return cast(ConfigKw, config.to_legacy())
 
     with resources.as_file(toml_path) as extracted_path:
-        conf_specs.prepare(toml_fulldict, toml_folder=extracted_path.parent)
-        return toml_fulldict
+        config = _build(toml_fulldict, extracted_path, config_t)
+        return cast(ConfigKw, config.to_legacy())
+
+
+def _build(
+    toml_fulldict: dict[str, dict[str, Any]],
+    toml_path: Path,
+    config_t: type[SimplestConfig],
+) -> SimplestConfig:
+    """Validate tables, then create output folders and log file."""
+    toml_folder = toml_path.parent
+    config = config_t.model_validate(
+        toml_fulldict, context={"toml_folder": toml_folder}
+    )
+    files = set_up_files(config.files, toml_folder)
+    _archive_toml(toml_path, files.project_folder)
+    return config.model_copy(update={"files": files})
+
+
+def _archive_toml(toml_path: Path, project_folder: Path | None = None) -> None:
+    """Backup the original ``TOML`` file."""
+    assert project_folder is not None
+    destination = project_folder / toml_path.name
+    if destination.exists() and destination.samefile(toml_path):
+        return
+    shutil.copy(toml_path, destination)
+    logger.info(f"Archived configuration file to {destination}")
 
 
 def _load_toml(

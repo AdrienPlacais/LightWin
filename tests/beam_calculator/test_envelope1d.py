@@ -248,16 +248,9 @@ def test_deprecated_flag_phi_abs_false(
     }
     expected = [
         (
-            "Overriding ``reference_phase_policy`` following (deprecated) "
-            "flag_phi_abs = False. reference_phase_policy phi_0_abs -> "
-            "phi_0_rel"
-        ),
-        (
-            "flag_phi_abs: The ``flag_phi_abs`` option is deprecated, prefer "
-            "using the ``reference_phase_policy``.\nflag_phi_abs=False -> "
-            "reference_phase_policy='phi_0_rel'\nflag_phi_abs=True -> "
-            "reference_phase_policy='phi_0_abs'"
-        ),
+            "The `flag_phi_abs` option is deprecated. Overriding "
+            "`reference_phase_policy`: phi_0_abs -> phi_0_rel"
+        )
     ]
     caplog.set_level(logging.WARNING)
     my_config = config_manager.process_config(
@@ -294,16 +287,9 @@ def test_deprecated_flag_phi_abs_true(
     }
     expected = [
         (
-            "Overriding ``reference_phase_policy`` following (deprecated) "
-            "flag_phi_abs = True. reference_phase_policy phi_s -> "
-            "phi_0_abs"
-        ),
-        (
-            "flag_phi_abs: The ``flag_phi_abs`` option is deprecated, prefer "
-            "using the ``reference_phase_policy``.\nflag_phi_abs=False -> "
-            "reference_phase_policy='phi_0_rel'\nflag_phi_abs=True -> "
-            "reference_phase_policy='phi_0_abs'"
-        ),
+            "The `flag_phi_abs` option is deprecated. Overriding "
+            "`reference_phase_policy`: phi_s -> phi_0_abs"
+        )
     ]
     caplog.set_level(logging.WARNING)
     my_config = config_manager.process_config(

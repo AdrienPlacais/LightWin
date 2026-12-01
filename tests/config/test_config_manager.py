@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import MagicMock, call, mock_open, patch
 
 import pytest
+from pydantic import ValidationError
 
 from lightwin.config.config_manager import (
     ConfigFileNotFoundError,
@@ -14,7 +15,92 @@ from lightwin.config.config_manager import (
     _process_toml,
     _user_override_toml_entries,
     dict_to_toml,
+    process_config,
 )
+
+_TOML = Path(__file__).parents[2] / "data" / "example" / "lightwin.toml"
+_KEYS = {
+    "files": "files",
+    "beam": "beam",
+    "beam_calculator": "envelope1d",
+    "wtf": "wtf_generic",
+    "design_space": "design_space_generic",
+}
+
+
+def _override(tmp_path: Path) -> dict[str, dict]:
+    """Set generic configuration override settings.
+
+    - Move outputs to a tmp directory.
+
+    """
+    return {"files": {"project_folder": tmp_path / "results"}}
+
+
+def test_returns_one_dict_per_table(tmp_path: Path) -> None:
+    """Check the shape expected by the code that is not ported yet."""
+    config = process_config(_TOML, _KEYS, override=_override(tmp_path))
+    assert set(config) == set(_KEYS)
+    assert config["beam"]["e_mev"] == 20.0
+    assert config["wtf"]["strategy"] == "k out of n"
+
+
+def test_string_path_is_accepted(tmp_path: Path) -> None:
+    """Check that the path can be given as a string."""
+    config = process_config(str(_TOML), _KEYS, override=_override(tmp_path))
+    assert "beam" in config
+
+
+def test_project_folder_is_created_and_resolved(tmp_path: Path) -> None:
+    """Check that the folder exists, and is absolute in the output."""
+    config = process_config(_TOML, _KEYS, override=_override(tmp_path))
+    project_folder = config["files"]["project_folder"]
+    assert project_folder == (tmp_path / "results").resolve()
+    assert project_folder.is_dir()
+
+
+def test_original_toml_is_copied_in_project_folder(tmp_path: Path) -> None:
+    """Check that the configuration file is archived."""
+    process_config(_TOML, _KEYS, override=_override(tmp_path))
+    copy = tmp_path / "results" / _TOML.name
+    assert copy.read_bytes() == _TOML.read_bytes()
+
+
+def test_running_twice_in_same_folder_is_fine(tmp_path: Path) -> None:
+    """Check that an existing project folder and archive are accepted."""
+    for _ in range(2):
+        process_config(_TOML, _KEYS, override=_override(tmp_path))
+
+
+def test_invalid_table_raises_a_validation_error(tmp_path: Path) -> None:
+    """Check that an invalid value is no longer only logged."""
+    override = _override(tmp_path) | {"beam": {"e_rest_mev": 0.0}}
+    with pytest.raises(ValidationError):
+        process_config(_TOML, _KEYS, override=override)
+
+
+def test_validation_error_does_not_create_the_project_folder(
+    tmp_path: Path,
+) -> None:
+    """Check that nothing is written when the configuration is invalid."""
+    override = _override(tmp_path) | {"beam": {"e_rest_mev": 0.0}}
+    with pytest.raises(ValidationError):
+        process_config(_TOML, _KEYS, override=override)
+    assert not (tmp_path / "results").exists()
+
+
+def test_missing_table_is_a_key_error(tmp_path: Path) -> None:
+    """Check that a table absent from the ``TOML`` is still a ``KeyError``."""
+    keys = _KEYS | {"plots": "no_such_table"}
+    with pytest.raises(KeyError):
+        process_config(_TOML, keys, override=_override(tmp_path))
+
+
+def test_override_is_validated(tmp_path: Path) -> None:
+    """Check that an overridden value goes through the models."""
+    override = _override(tmp_path) | {"beam": {"e_mev": 25.0}}
+    config = process_config(_TOML, _KEYS, override=override)
+    assert config["beam"]["e_mev"] == 25.0
 
 
 # =============================================================================
