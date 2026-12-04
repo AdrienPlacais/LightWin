@@ -6,7 +6,6 @@
 """
 
 import logging
-from typing import Any
 
 import pytest
 
@@ -15,11 +14,10 @@ from lightwin.beam_calculation.simulation_output.simulation_output import (
     SimulationOutput,
 )
 from lightwin.config import config_manager
+from lightwin.config.full_config import Config
 from lightwin.constants import example_config
 from lightwin.core.accelerator.accelerator import Accelerator
-from lightwin.core.accelerator.factory import AcceleratorFactory
-from lightwin.ui.workflow_setup import set_up_solvers
-from lightwin.util.typing import ConfigKw
+from lightwin.ui.workflow_setup import set_up_accelerators, set_up_solvers
 from tests.pytest_helpers.simulation_output import wrap_approx
 
 # Arguments are: reference_phase_policy, n_steps_per_cell
@@ -50,7 +48,7 @@ params = [
 @pytest.fixture(scope="class", params=params)
 def config(
     request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory
-) -> ConfigKw:
+) -> Config:
     """Set the configuration, common to all solvers."""
     out_folder = tmp_path_factory.mktemp("tmp")
     reference_phase_policy, n_steps_per_cell = request.param
@@ -68,26 +66,31 @@ def config(
             "n_steps_per_cell": n_steps_per_cell,
         },
     }
-    my_config = config_manager.process_config(
+    return config_manager.load_config(
         example_config, config_keys, warn_mismatch=True, override=override
     )
-    return my_config
 
 
 @pytest.fixture(scope="class")
-def solver(config: dict[str, dict[str, Any]]) -> BeamCalculator:
+def solver(config: Config) -> BeamCalculator:
     """Instantiate the solver with the proper parameters."""
-    return set_up_solvers(reset_factory=True, **config)[0]
+    return set_up_solvers(
+        config.files,
+        config.beam,
+        config.beam_calculator,
+        config.beam_calculator_post,
+        reset_factory=True,
+    )[0]
 
 
 @pytest.fixture(scope="class")
-def accelerator(
-    solver: BeamCalculator, config: dict[str, dict[str, Any]]
-) -> Accelerator:
-    """Create an example linac."""
-    accelerator_factory = AcceleratorFactory(beam_calculators=solver, **config)
-    accelerator = accelerator_factory.create_reference()
-    return accelerator
+def accelerator(solver: BeamCalculator, config: Config) -> Accelerator:
+    """Create ref linac, linac we will break, compute ref simulation_output."""
+    solvers = (solver,)
+    accelerators, _ = set_up_accelerators(config, solvers)
+    adapted = [sublist[0] for sublist in accelerators.values()]
+    solver.compute(adapted[0])
+    return adapted[0]
 
 
 @pytest.fixture(scope="class")

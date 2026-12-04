@@ -24,6 +24,56 @@ class InvalidTomlSyntaxError(ValueError):
     """Custom exception raised for invalid TOML syntax."""
 
 
+def load_config(
+    toml_path: Path | str | Traversable,
+    config_keys: dict[str, str],
+    warn_mismatch: bool = False,
+    override: dict[str, dict[str, Any]] | None = None,
+    config_t: type[Config] = Config,
+) -> Config:
+    """Load and test the configuration file.
+
+    Parameters
+    ----------
+    toml_path :
+        Path to the configuration file. It can be path to a real file or a
+        resource reference.
+    config_keys :
+        Associate the name of LightWin's group of parameters to the entry in
+        the configuration file.
+    warn_mismatch :
+        Raise a warning if a key in a ``override`` sub-dict is not found.
+    override :
+        To override entries in the ``TOML``.
+    config_t :
+        The specifications that the ``TOML`` must match to be accepted.
+
+    Returns
+    -------
+        The validated configuration. Output folders were created in the
+        process.
+
+    Raises
+    ------
+    pydantic.ValidationError
+        If the configuration is invalid.
+
+    """
+    raw_toml = _load_toml(toml_path)
+    toml_fulldict = _process_toml(
+        raw_toml, config_keys, warn_mismatch=warn_mismatch, override=override
+    )
+
+    if isinstance(toml_path, str):
+        toml_path = Path(toml_path)
+
+    if isinstance(toml_path, Path):
+        return _build(toml_fulldict, toml_path, config_t)
+
+    with resources.as_file(toml_path) as extracted_path:
+        return _build(toml_fulldict, extracted_path, config_t)
+
+
 def process_config(
     toml_path: Path | str | Traversable,
     config_keys: dict[str, str],
@@ -31,7 +81,9 @@ def process_config(
     override: dict[str, dict[str, Any]] | None = None,
     config_t: type[SimplestConfig] = Config,
 ) -> ConfigKw:
-    """Load and test the configuration file.
+    """Load and test the configuration file, return it as dictionaries.
+
+    Will be removed later.
 
     Parameters
     ----------
@@ -59,28 +111,17 @@ def process_config(
         If the configuration is invalid.
 
     """
-    raw_toml = _load_toml(toml_path)
-    toml_fulldict = _process_toml(
-        raw_toml, config_keys, warn_mismatch=warn_mismatch, override=override
+    config = load_config(
+        toml_path, config_keys, warn_mismatch, override, config_t
     )
-
-    if isinstance(toml_path, str):
-        toml_path = Path(toml_path)
-
-    if isinstance(toml_path, Path):
-        config = _build(toml_fulldict, toml_path, config_t)
-        return cast(ConfigKw, config.to_legacy())
-
-    with resources.as_file(toml_path) as extracted_path:
-        config = _build(toml_fulldict, extracted_path, config_t)
-        return cast(ConfigKw, config.to_legacy())
+    return cast(ConfigKw, config.to_legacy())
 
 
-def _build(
+def _build[T: SimplestConfig](
     toml_fulldict: dict[str, dict[str, Any]],
     toml_path: Path,
-    config_t: type[SimplestConfig],
-) -> SimplestConfig:
+    config_t: type[T],
+) -> T:
     """Validate tables, then create output folders and log file."""
     toml_folder = toml_path.parent
     config = config_t.model_validate(

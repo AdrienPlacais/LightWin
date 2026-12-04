@@ -1,7 +1,6 @@
 """Provide tests to check if the TraceWin commands work as expected."""
 
 from pathlib import Path
-from typing import Any
 
 import numpy as np
 import pytest
@@ -12,6 +11,7 @@ from lightwin.beam_calculation.simulation_output.simulation_output import (
     SimulationOutput,
 )
 from lightwin.config import config_manager
+from lightwin.config.full_config import Config
 from lightwin.constants import instructions_tests_folder
 from lightwin.core.accelerator.accelerator import Accelerator
 from lightwin.core.accelerator.factory import AcceleratorFactory
@@ -74,9 +74,7 @@ def expected(request: pytest.FixtureRequest) -> NDArray[np.float64] | None:
 
 
 @pytest.fixture
-def config(
-    request, tmp_path_factory: pytest.TempPathFactory
-) -> dict[str, dict[str, Any]]:
+def config(request, tmp_path_factory: pytest.TempPathFactory) -> Config:
     """Set the configuration, common to all solvers."""
     dat_file = request.node.funcargs["dat_file"]
     beam_calculator_key = request.node.funcargs["beam_calculator_key"]
@@ -89,26 +87,32 @@ def config(
         "beam": "beam",
     }
     override = {"files": {"project_folder": out_folder, "dat_file": dat_file}}
-    my_config = config_manager.process_config(
+    return config_manager.load_config(
         config_path, config_keys, warn_mismatch=True, override=override
     )
-    return my_config
 
 
 @pytest.fixture
-def solver(config: dict[str, dict[str, Any]]) -> BeamCalculator:
+def solver(config: Config) -> BeamCalculator:
     """Instantiate the solver with the proper parameters."""
-    return set_up_solvers(reset_factory=True, **config)[0]
+    return set_up_solvers(
+        config.files,
+        config.beam,
+        config.beam_calculator,
+        config.beam_calculator_post,
+        reset_factory=True,
+    )[0]
 
 
 @pytest.fixture
-def accelerator(
-    solver: BeamCalculator, config: dict[str, dict[str, Any]]
-) -> Accelerator:
+def accelerator(solver: BeamCalculator, config: Config) -> Accelerator:
     """Create an example linac."""
-    accelerator_factory = AcceleratorFactory(beam_calculators=solver, **config)
-    accelerator = accelerator_factory.create_reference()
-    return accelerator
+    accelerator_factory = AcceleratorFactory(
+        beam_calculators=solver,
+        files=config.files.to_legacy(),
+        beam=config.beam.to_legacy(),
+    )
+    return accelerator_factory.create_reference()
 
 
 @pytest.fixture

@@ -10,7 +10,6 @@
 """
 
 import logging
-from typing import Any
 
 import pytest
 
@@ -19,11 +18,11 @@ from lightwin.beam_calculation.simulation_output.simulation_output import (
     SimulationOutput,
 )
 from lightwin.config import config_manager
+from lightwin.config.config_manager import load_config
+from lightwin.config.full_config import Config
 from lightwin.constants import example_config
 from lightwin.core.accelerator.accelerator import Accelerator
-from lightwin.core.accelerator.factory import AcceleratorFactory
-from lightwin.ui.workflow_setup import set_up_solvers
-from lightwin.util.typing import ConfigKw
+from lightwin.ui.workflow_setup import set_up_accelerators, set_up_solvers
 from tests.pytest_helpers.simulation_output import wrap_approx
 
 params = [
@@ -35,7 +34,7 @@ params = [
 @pytest.fixture(scope="class", params=params)
 def config(
     request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory
-) -> ConfigKw:
+) -> Config:
     """Set the configuration, common to all solvers."""
     out_folder = tmp_path_factory.mktemp("tmp")
     (partran,) = request.param
@@ -49,26 +48,31 @@ def config(
         "files": {"project_folder": out_folder},
         "beam_calculator": {"partran": partran},
     }
-    my_config = config_manager.process_config(
+    return load_config(
         example_config, config_keys, warn_mismatch=True, override=override
     )
-    return my_config
 
 
 @pytest.fixture(scope="class")
-def solver(config: dict[str, dict[str, Any]]) -> BeamCalculator:
+def solver(config: Config) -> BeamCalculator:
     """Instantiate the solver with the proper parameters."""
-    return set_up_solvers(reset_factory=True, **config)[0]
+    return set_up_solvers(
+        config.files,
+        config.beam,
+        config.beam_calculator,
+        config.beam_calculator_post,
+        reset_factory=True,
+    )[0]
 
 
 @pytest.fixture(scope="class")
-def accelerator(
-    solver: BeamCalculator, config: dict[str, dict[str, Any]]
-) -> Accelerator:
-    """Create an example linac."""
-    accelerator_factory = AcceleratorFactory(beam_calculators=solver, **config)
-    accelerator = accelerator_factory.create_reference()
-    return accelerator
+def accelerators(solver: BeamCalculator, config: Config) -> list[Accelerator]:
+    """Create ref linac, linac we will break, compute ref simulation_output."""
+    solvers = (solver,)
+    accelerators, _ = set_up_accelerators(config, solvers)
+    adapted = [sublist[0] for sublist in accelerators.values()]
+    solver.compute(adapted[0])
+    return adapted
 
 
 @pytest.fixture(scope="class")
@@ -81,7 +85,7 @@ def simulation_output(
 
 
 @pytest.mark.tracewin
-class TestSolver3D:
+class TestSolverTraceWin:
     """Gater all the tests in a single class.
 
     Note that, in absence of failure, the ``reference_phase_policy`` should not
@@ -158,12 +162,6 @@ def test_deprecated_flag_phi_abs_false(
             "phi_0_rel"
         ),
         (
-            "flag_phi_abs: The ``flag_phi_abs`` option is deprecated, prefer "
-            "using the ``reference_phase_policy``.\nflag_phi_abs=False -> "
-            "reference_phase_policy='phi_0_rel'\nflag_phi_abs=True -> "
-            "reference_phase_policy='phi_0_abs'"
-        ),
-        (
             "executable: Providing `executable` will override "
             "`machine_config_file` settings."
         ),
@@ -206,12 +204,6 @@ def test_deprecated_flag_phi_abs_true(
             "Overriding ``reference_phase_policy`` following (deprecated) "
             "flag_phi_abs = True. reference_phase_policy phi_s -> "
             "phi_0_abs"
-        ),
-        (
-            "flag_phi_abs: The ``flag_phi_abs`` option is deprecated, prefer "
-            "using the ``reference_phase_policy``.\nflag_phi_abs=False -> "
-            "reference_phase_policy='phi_0_rel'\nflag_phi_abs=True -> "
-            "reference_phase_policy='phi_0_abs'"
         ),
         (
             "executable: Providing `executable` will override "

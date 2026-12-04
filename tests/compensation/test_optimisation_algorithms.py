@@ -1,14 +1,13 @@
 """Tests the various :class:`.OptimisationAlgorithm`."""
 
-from typing import Any
-
 import pytest
 
 from lightwin.beam_calculation.beam_calculator import BeamCalculator
 from lightwin.beam_calculation.simulation_output.simulation_output import (
     SimulationOutput,
 )
-from lightwin.config import config_manager
+from lightwin.config.config_manager import load_config
+from lightwin.config.full_config import Config
 from lightwin.constants import example_config
 from lightwin.core.accelerator.accelerator import Accelerator
 from lightwin.failures.fault_scenario import (
@@ -50,7 +49,7 @@ params = [
 @pytest.fixture(scope="class", params=params)
 def config(
     request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory
-) -> dict[str, dict[str, Any]]:
+) -> Config:
     """Set the configuration, common to all solvers."""
     out_folder = tmp_path_factory.mktemp("tmp")
     (optimisation_algorithm,) = request.param
@@ -71,25 +70,28 @@ def config(
     if optimisation_algorithm != "downhill_simplex":
         override["wtf"]["optimisation_algorithm_kwargs"] = {}
 
-    my_config = config_manager.process_config(
+    return load_config(
         example_config, config_keys, warn_mismatch=True, override=override
     )
-    return my_config
 
 
 @pytest.fixture(scope="class")
-def solver(config: dict[str, dict[str, Any]]) -> BeamCalculator:
+def solver(config: Config) -> BeamCalculator:
     """Instantiate the solver with the proper parameters."""
-    return set_up_solvers(reset_factory=True, **config)[0]
+    return set_up_solvers(
+        config.files,
+        config.beam,
+        config.beam_calculator,
+        config.beam_calculator_post,
+        reset_factory=True,
+    )[0]
 
 
 @pytest.fixture(scope="class")
-def accelerators(
-    solver: BeamCalculator, config: dict[str, dict[str, Any]]
-) -> list[Accelerator]:
+def accelerators(solver: BeamCalculator, config: Config) -> list[Accelerator]:
     """Create ref linac, linac we will break, compute ref simulation_output."""
     solvers = (solver,)
-    accelerators = set_up_accelerators(config, solvers)
+    accelerators, _ = set_up_accelerators(config, solvers)
     adapted = [sublist[0] for sublist in accelerators.values()]
     solver.compute(adapted[0])
     return adapted
@@ -97,14 +99,17 @@ def accelerators(
 
 @pytest.fixture(scope="class")
 def fault_scenario(
-    accelerators: list[Accelerator],
-    solver: BeamCalculator,
-    config: dict[str, dict[str, Any]],
+    accelerators: list[Accelerator], solver: BeamCalculator, config: Config
 ) -> FaultScenario:
     """Create the fault(s) to fix."""
+    assert config.wtf is not None
+    assert config.design_space is not None
     factory = fault_scenario_factory
     fault_scenario = factory(
-        accelerators, solver, config["wtf"], config["design_space"]
+        accelerators,
+        solver,
+        config.wtf.to_legacy(),
+        config.design_space.to_legacy(),
     )[0]
     return fault_scenario
 

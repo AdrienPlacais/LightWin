@@ -1,34 +1,43 @@
 """Define helper functions to set up LightWin workflow."""
 
 import logging
+from typing import cast
+
+from lightwin.util.typing import BeamKwargs
 
 logger = logging.getLogger(__name__)
 from collections.abc import Collection
-from typing import Any
+
+from pydantic import TypeAdapter
 
 from lightwin.beam_calculation.beam_calculator import BeamCalculator
+from lightwin.beam_calculation.config import BeamCalculatorConfig
 from lightwin.beam_calculation.factory import BeamCalculatorsFactory
 from lightwin.beam_calculation.simulation_output.simulation_output import (
     SimulationOutput,
 )
+from lightwin.config.full_config import Config
 from lightwin.core.accelerator.accelerator import Accelerator
 from lightwin.core.accelerator.factory import AcceleratorFactory
+from lightwin.core.beam_config import BeamConfig
+from lightwin.core.files_config import FilesConfig
 from lightwin.failures.fault_scenario import (
     FaultScenario,
     FaultScenarioFactory,
 )
 from lightwin.optimisation.objective.factory import ObjectiveFactory
-from lightwin.util.typing import BeamKwargs, ConfigKw
+from lightwin.optimisation.wtf_config import WtfConfig
 from lightwin.visualization import plot
+
+_WTF = TypeAdapter(WtfConfig)
 
 
 def set_up_solvers(
-    files: dict[str, Any],
-    beam: BeamKwargs,
-    beam_calculator: dict[str, Any],
-    beam_calculator_post: dict[str, Any] | None = None,
+    files: FilesConfig,
+    beam: BeamConfig,
+    beam_calculator: BeamCalculatorConfig,
+    beam_calculator_post: BeamCalculatorConfig | None = None,
     reset_factory: bool = False,
-    **config,
 ) -> tuple[BeamCalculator, ...]:
     """Create the beam calculators.
 
@@ -59,46 +68,64 @@ def set_up_solvers(
     if reset_factory:
         BeamCalculatorsFactory.reset()
         BeamCalculator.reset_ids()
-    factory = BeamCalculatorsFactory(files=files, beam=beam)
-    beam_calculators = factory.run_all([beam_calculator, beam_calculator_post])
+    factory = BeamCalculatorsFactory(
+        files=files.to_legacy(), beam=beam.to_legacy()
+    )
+    beam_calculators = factory.run_all(
+        [
+            beam_calculator.to_legacy(),
+            None
+            if beam_calculator_post is None
+            else beam_calculator_post.to_legacy(),
+        ]
+    )
     return beam_calculators
 
 
 def set_up_accelerators(
-    config: ConfigKw, beam_calculators: tuple[BeamCalculator, ...]
-) -> dict[int, list[Accelerator]]:
+    config: Config, beam_calculators: tuple[BeamCalculator, ...]
+) -> tuple[dict[int, list[Accelerator]], Config]:
     """Create the accelerators.
 
     .. note::
-       If an automatic study is asked, the ``wtf`` dictionary is updated to
+       If an automatic study is asked, the ``wtf`` table is updated to
        explicitly mention the list of failed cavities.
 
     Parameters
     ----------
     config :
-        The full ``TOML`` configuration dictionary.
+        The full configuration.
     beam_calculators :
         The objects that will compute the beam propagation.
 
     Returns
     -------
+    dict[int, list[Accelerator]]
         Dictionary where keys are |FS| indexes, and values are lists of
         corresponding |A|. First index corresponds to reference accelerator (no
         failure).
+    Config
+        The configuration, with resolved ``wtf`` is an automatic study was
+        asked. Otherwise, just return the same object.
 
     """
-    factory = AcceleratorFactory(beam_calculators, **config)
-    wtf: dict[str, Any] | None = config.get("wtf")
+    factory = AcceleratorFactory(
+        beam_calculators,
+        files=config.files.to_legacy(),
+        beam=cast(BeamKwargs, config.beam.to_legacy()),
+    )
+    wtf = None if config.wtf is None else config.wtf.to_legacy()
     accelerators, updated_wtf = factory.create_all(wtf)
-
     if updated_wtf is not None:
-        config["wtf"] = updated_wtf
+        config = config.model_copy(
+            update={"wtf": _WTF.validate_python(updated_wtf)}
+        )
 
-    return accelerators
+    return accelerators, config
 
 
 def set_up_faults(
-    config: ConfigKw,
+    config: Config,
     beam_calculator: BeamCalculator,
     accelerators: dict[int, list[Accelerator]],
     objective_factory_class: type[ObjectiveFactory] | None = None,
@@ -109,7 +136,7 @@ def set_up_faults(
     Parameters
     ----------
     config :
-        The full ``TOML`` configuration dict.
+        The full configuration.
     beam_calculator :
         The object that will be used for the optimization. Usually, a fast
         solver such as :class:`.CyEnvelope1D`.
@@ -129,24 +156,23 @@ def set_up_faults(
         The instantiated fault scenarios.
 
     """
-    design_space_kw = config.get("design_space", None)
-    if design_space_kw is None:
-        raise ValueError("design_space configuration is necessary")
+    if config.design_space is None:
+        raise ValueError("design_space configuration is necessary.")
+    if config.wtf is None:
+        raise ValueError("wtf configuration is necessary.")
+
     factory = FaultScenarioFactory(
         accelerators,
         beam_calculator,
-        design_space_kw,
+        config.design_space.to_legacy(),
         objective_factory_class=objective_factory_class,
     )
 
-    wtf = config.get("wtf", None)
-    if wtf is None:
-        raise ValueError("wtf configuration is necessary")
-    return factory.create(**wtf)
+    return factory.create(**config.wtf.to_legacy())
 
 
 def set_up(
-    config: ConfigKw, **kwargs
+    config: Config, **kwargs
 ) -> tuple[
     tuple[BeamCalculator, ...],
     dict[int, list[Accelerator]],
@@ -158,7 +184,7 @@ def set_up(
     Parameters
     ----------
     config :
-        The full ``TOML`` configuration dictionary.
+        The full configuration.
     kwargs :
         Keyword arguments passed to :func:`.set_up_faults`.
 
@@ -178,15 +204,20 @@ def set_up(
         A reference |SO| corresponding to the nominal linac per |BC|.
 
     """
-    beam_calculators = set_up_solvers(**config)
-    accelerators = set_up_accelerators(config, beam_calculators)
+    beam_calculators = set_up_solvers(
+        config.files,
+        config.beam,
+        config.beam_calculator,
+        config.beam_calculator_post,
+    )
+    accelerators, config = set_up_accelerators(config, beam_calculators)
 
     ref_simulations_outputs = [
         x.compute(accelerators[0][0]) for x in beam_calculators
     ]
 
     fault_scenarios = None
-    if "wtf" in config:
+    if config.wtf is not None:
         fault_scenarios = set_up_faults(
             config, beam_calculators[0], accelerators, **kwargs
         )
@@ -197,6 +228,16 @@ def set_up(
         fault_scenarios,
         ref_simulations_outputs,
     )
+
+
+def _plot(
+    config: Config, accelerators: dict[int, list[Accelerator]], **kwargs
+) -> None:
+    """Plot if a ``[plots]`` table was configured."""
+    if config.plots is None:
+        logger.warning("No [plots] table configured: skipping plots.")
+        return
+    plot.factory(accelerators, **config.to_legacy(), **kwargs)
 
 
 def fix(fault_scenarios: Collection[FaultScenario] | None) -> None:
@@ -263,14 +304,14 @@ def recompute(
 
 
 def run_simulation(
-    config: ConfigKw, **kwargs
+    config: Config, **kwargs
 ) -> list[FaultScenario] | dict[int, list[Accelerator]]:
     """Compute propagation of beam; if failures are defined, fix them.
 
     Parameters
     ----------
     config :
-        The full TOML configuration dict.
+        The full configuration.
     kwargs :
         Keyword arguments passed down to :func:`set_up`.
 
@@ -286,25 +327,24 @@ def run_simulation(
         set_up(config, **kwargs)
     )
     if fault_scenarios is None:
-        plot.factory(accelerators, **config)
+        _plot(config, accelerators)
         return accelerators
 
     fix(fault_scenarios)
     recompute(beam_calculators[1:], ref_simulation_output[1:], accelerators)
-    plot.factory(accelerators, fault_scenarios=fault_scenarios, **config)
-
+    _plot(config, accelerators, fault_scenarios=fault_scenarios)
     return fault_scenarios
 
 
 def run_simulation_new(
-    config: ConfigKw, **kwargs
+    config: Config, **kwargs
 ) -> tuple[dict[int, list[Accelerator]], list[FaultScenario] | None]:
     """Compute propagation of beam; if failures are defined, fix them.
 
     Parameters
     ----------
     config :
-        The full TOML configuration dict.
+        The full configuration.
     kwargs :
         Keyword arguments passed down to :func:`set_up`.
 
@@ -322,11 +362,10 @@ def run_simulation_new(
         set_up(config, **kwargs)
     )
     if fault_scenarios is None:
-        plot.factory(accelerators, **config)
+        _plot(config, accelerators)
         return accelerators, None
 
     fix(fault_scenarios)
     recompute(beam_calculators[1:], ref_simulation_output[1:], accelerators)
-    plot.factory(accelerators, fault_scenarios=fault_scenarios, **config)
-
+    _plot(config, accelerators, fault_scenarios=fault_scenarios)
     return accelerators, fault_scenarios
