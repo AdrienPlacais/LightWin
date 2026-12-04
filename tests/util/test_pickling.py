@@ -9,18 +9,19 @@ from lightwin.beam_calculation.beam_calculator import BeamCalculator
 from lightwin.beam_calculation.simulation_output.simulation_output import (
     SimulationOutput,
 )
-from lightwin.config import config_manager
 from lightwin.config.full_config import Config
 from lightwin.constants import example_config
 from lightwin.core.accelerator.accelerator import Accelerator
 from lightwin.core.list_of_elements.list_of_elements import ListOfElements
 from lightwin.failures.fault import Fault
-from lightwin.failures.fault_scenario import (
-    FaultScenario,
-    fault_scenario_factory,
-)
-from lightwin.ui.workflow_setup import set_up_accelerators, set_up_solvers
+from lightwin.failures.fault_scenario import FaultScenario
 from lightwin.util.pickling import MyCloudPickler, MyPickler
+from tests.pytest_helpers.config import (
+    load_test_config,
+    make_accelerators,
+    make_fault_scenario,
+    make_solver,
+)
 
 params = [pytest.param((MyCloudPickler,), id="cloudpickle")]
 
@@ -36,8 +37,6 @@ def pickler(request: pytest.FixtureRequest) -> MyPickler:
 @pytest.fixture(scope="module")
 def config(tmp_path_factory: pytest.TempPathFactory) -> Config:
     """Set the configuration, common to all solvers."""
-    out_folder = tmp_path_factory.mktemp("tmp")
-
     config_keys = {
         "files": "files",
         "beam_calculator": "generic_envelope1d",
@@ -45,32 +44,21 @@ def config(tmp_path_factory: pytest.TempPathFactory) -> Config:
         "wtf": "generic_wtf",
         "design_space": "generic_design_space",
     }
-    override = {"files": {"project_folder": out_folder}}
-    return config_manager.load_config(
-        example_config, config_keys, warn_mismatch=True, override=override
+    return load_test_config(
+        example_config, config_keys, tmp_path_factory.mktemp("tmp")
     )
 
 
 @pytest.fixture(scope="module")
 def solver(config: Config) -> BeamCalculator:
     """Instantiate the solver with the proper parameters."""
-    return set_up_solvers(
-        config.files,
-        config.beam,
-        config.beam_calculator,
-        config.beam_calculator_post,
-        reset_factory=True,
-    )[0]
+    return make_solver(config)
 
 
 @pytest.fixture(scope="module")
 def accelerators(solver: BeamCalculator, config: Config) -> list[Accelerator]:
     """Create ref linac, linac we will break, compute ref simulation_output."""
-    solvers = (solver,)
-    accelerators, _ = set_up_accelerators(config, solvers)
-    adapted = [sublist[0] for sublist in accelerators.values()]
-    solver.compute(adapted[0])
-    return adapted
+    return make_accelerators(config, solver)
 
 
 @pytest.fixture(scope="module")
@@ -90,16 +78,7 @@ def fault_scenario(
     accelerators: list[Accelerator], solver: BeamCalculator, config: Config
 ) -> FaultScenario:
     """Create the fault(s) to fix."""
-    assert config.wtf is not None
-    assert config.design_space is not None
-    factory = fault_scenario_factory
-    fault_scenario = factory(
-        accelerators,
-        solver,
-        config.wtf.to_legacy(),
-        config.design_space.to_legacy(),
-    )[0]
-    return fault_scenario
+    return make_fault_scenario(config, accelerators, solver)
 
 
 @pytest.fixture(scope="module")

@@ -11,15 +11,16 @@ from lightwin.beam_calculation.beam_calculator import BeamCalculator
 from lightwin.beam_calculation.simulation_output.simulation_output import (
     SimulationOutput,
 )
-from lightwin.config.config_manager import load_config
 from lightwin.config.full_config import Config
 from lightwin.constants import example_config
 from lightwin.core.accelerator.accelerator import Accelerator
-from lightwin.failures.fault_scenario import (
-    FaultScenario,
-    fault_scenario_factory,
+from lightwin.failures.fault_scenario import FaultScenario
+from tests.pytest_helpers.config import (
+    load_test_config,
+    make_accelerators,
+    make_fault_scenario,
+    make_solver,
 )
-from lightwin.ui.workflow_setup import set_up_accelerators, set_up_solvers
 from tests.pytest_helpers.simulation_output import wrap_approx
 
 # Arguments are:
@@ -53,11 +54,9 @@ def config(
     request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory
 ) -> Config:
     """Set the configuration."""
-    out_folder = tmp_path_factory.mktemp("tmp")
     solver_key, reference_phase_policy, flag_cython, export_phase = (
         request.param
     )
-
     config_keys = {
         "files": "files",
         "beam_calculator": solver_key,
@@ -65,44 +64,34 @@ def config(
         "wtf": "generic_wtf",
         "design_space": "tiny_design_space",
     }
-    override = {
-        "files": {"project_folder": out_folder},
-        # Trick to not set the flags when they are None (for TW)
-        "beam_calculator": {
-            k: v
-            for k, v in {
-                "reference_phase_policy": reference_phase_policy,
-                "flag_cython": flag_cython,
-                "export_phase": export_phase,
-            }.items()
-            if v is not None
-        },
+    # Trick to not set the flags when they are None (for TW)
+    beam_calculator = {
+        k: v
+        for k, v in {
+            "reference_phase_policy": reference_phase_policy,
+            "flag_cython": flag_cython,
+            "export_phase": export_phase,
+        }.items()
+        if v is not None
     }
-    return load_config(
-        example_config, config_keys, warn_mismatch=True, override=override
+    return load_test_config(
+        example_config,
+        config_keys,
+        tmp_path_factory.mktemp("tmp"),
+        beam_calculator=beam_calculator,
     )
 
 
 @pytest.fixture(scope="class")
 def solver(config: Config) -> BeamCalculator:
     """Instantiate the solver with the proper parameters."""
-    return set_up_solvers(
-        config.files,
-        config.beam,
-        config.beam_calculator,
-        config.beam_calculator_post,
-        reset_factory=True,
-    )[0]
+    return make_solver(config)
 
 
 @pytest.fixture(scope="class")
 def accelerators(solver: BeamCalculator, config: Config) -> list[Accelerator]:
     """Create ref linac, linac we will break, compute ref simulation_output."""
-    solvers = (solver,)
-    accelerators, _ = set_up_accelerators(config, solvers)
-    adapted = [sublist[0] for sublist in accelerators.values()]
-    solver.compute(adapted[0])
-    return adapted
+    return make_accelerators(config, solver)
 
 
 @pytest.fixture(scope="class")
@@ -110,16 +99,7 @@ def fault_scenario(
     accelerators: list[Accelerator], solver: BeamCalculator, config: Config
 ) -> FaultScenario:
     """Create the fault(s) to fix."""
-    assert config.wtf is not None
-    assert config.design_space is not None
-    factory = fault_scenario_factory
-    fault_scenario = factory(
-        accelerators,
-        solver,
-        config.wtf.to_legacy(),
-        config.design_space.to_legacy(),
-    )[0]
-    return fault_scenario
+    return make_fault_scenario(config, accelerators, solver)
 
 
 @pytest.fixture(scope="class")

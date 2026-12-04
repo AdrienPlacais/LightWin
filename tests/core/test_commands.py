@@ -10,12 +10,14 @@ from lightwin.beam_calculation.beam_calculator import BeamCalculator
 from lightwin.beam_calculation.simulation_output.simulation_output import (
     SimulationOutput,
 )
-from lightwin.config import config_manager
 from lightwin.config.full_config import Config
 from lightwin.constants import instructions_tests_folder
 from lightwin.core.accelerator.accelerator import Accelerator
-from lightwin.core.accelerator.factory import AcceleratorFactory
-from lightwin.ui.workflow_setup import set_up_solvers
+from tests.pytest_helpers.config import (
+    load_test_config,
+    make_accelerators,
+    make_solver,
+)
 
 # note: only r_zz matrix will be checked with envelope1d
 # fmt: off
@@ -78,7 +80,6 @@ def config(request, tmp_path_factory: pytest.TempPathFactory) -> Config:
     """Set the configuration, common to all solvers."""
     dat_file = request.node.funcargs["dat_file"]
     beam_calculator_key = request.node.funcargs["beam_calculator_key"]
-    out_folder = tmp_path_factory.mktemp("tmp")
 
     config_path = DATA_DIR / "test_instructions.toml"
     config_keys = {
@@ -86,33 +87,24 @@ def config(request, tmp_path_factory: pytest.TempPathFactory) -> Config:
         "beam_calculator": beam_calculator_key,
         "beam": "beam",
     }
-    override = {"files": {"project_folder": out_folder, "dat_file": dat_file}}
-    return config_manager.load_config(
-        config_path, config_keys, warn_mismatch=True, override=override
+    return load_test_config(
+        config_path,
+        config_keys,
+        tmp_path_factory.mktemp("tmp"),
+        files={"dat_file": dat_file},
     )
 
 
 @pytest.fixture
 def solver(config: Config) -> BeamCalculator:
     """Instantiate the solver with the proper parameters."""
-    return set_up_solvers(
-        config.files,
-        config.beam,
-        config.beam_calculator,
-        config.beam_calculator_post,
-        reset_factory=True,
-    )[0]
+    return make_solver(config)
 
 
 @pytest.fixture
 def accelerator(solver: BeamCalculator, config: Config) -> Accelerator:
     """Create an example linac."""
-    accelerator_factory = AcceleratorFactory(
-        beam_calculators=solver,
-        files=config.files.to_legacy(),
-        beam=config.beam.to_legacy(),
-    )
-    return accelerator_factory.create_reference()
+    return make_accelerators(config, solver)[0]
 
 
 @pytest.fixture
