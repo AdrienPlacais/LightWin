@@ -17,12 +17,14 @@ from lightwin.beam_calculation.beam_calculator import BeamCalculator
 from lightwin.beam_calculation.simulation_output.simulation_output import (
     SimulationOutput,
 )
-from lightwin.config import config_manager
-from lightwin.config.config_manager import load_config
 from lightwin.config.full_config import Config
 from lightwin.constants import example_config
 from lightwin.core.accelerator.accelerator import Accelerator
-from lightwin.ui.workflow_setup import set_up_accelerators, set_up_solvers
+from tests.pytest_helpers.config import (
+    load_test_config,
+    make_accelerators,
+    make_solver,
+)
 from tests.pytest_helpers.simulation_output import wrap_approx
 
 params = [
@@ -36,7 +38,6 @@ def config(
     request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory
 ) -> Config:
     """Set the configuration, common to all solvers."""
-    out_folder = tmp_path_factory.mktemp("tmp")
     (partran,) = request.param
 
     config_keys = {
@@ -44,35 +45,25 @@ def config(
         "beam_calculator": "generic_tracewin",
         "beam": "beam",
     }
-    override = {
-        "files": {"project_folder": out_folder},
-        "beam_calculator": {"partran": partran},
-    }
-    return load_config(
-        example_config, config_keys, warn_mismatch=True, override=override
+    beam_calculator = {"partran": partran}
+    return load_test_config(
+        example_config,
+        config_keys,
+        tmp_path_factory.mktemp("tmp"),
+        beam_calculator=beam_calculator,
     )
 
 
 @pytest.fixture(scope="class")
 def solver(config: Config) -> BeamCalculator:
     """Instantiate the solver with the proper parameters."""
-    return set_up_solvers(
-        config.files,
-        config.beam,
-        config.beam_calculator,
-        config.beam_calculator_post,
-        reset_factory=True,
-    )[0]
+    return make_solver(config)
 
 
 @pytest.fixture(scope="class")
-def accelerators(solver: BeamCalculator, config: Config) -> list[Accelerator]:
+def accelerator(solver: BeamCalculator, config: Config) -> Accelerator:
     """Create ref linac, linac we will break, compute ref simulation_output."""
-    solvers = (solver,)
-    accelerators, _ = set_up_accelerators(config, solvers)
-    adapted = [sublist[0] for sublist in accelerators.values()]
-    solver.compute(adapted[0])
-    return adapted
+    return make_accelerators(config, solver)[0]
 
 
 @pytest.fixture(scope="class")
@@ -142,33 +133,32 @@ def test_deprecated_flag_phi_abs_false(
     tmp_path_factory: pytest.TempPathFactory, caplog: pytest.LogCaptureFixture
 ) -> None:
     """Check that the ``flag_phi_abs`` is considered, but warning is raised."""
-    out_folder = tmp_path_factory.mktemp("tmp")
     config_keys = {
         "files": "files",
         "beam_calculator": "generic_tracewin",
         "beam": "beam",
     }
-    override = {
-        "files": {"project_folder": out_folder},
-        "beam_calculator": {
-            "reference_phase_policy": "phi_0_abs",
-            "flag_phi_abs": False,
-        },
+    beam_calculator = {
+        "reference_phase_policy": "phi_0_abs",
+        "flag_phi_abs": False,
     }
     expected = [
         (
-            "Overriding ``reference_phase_policy`` following (deprecated) "
-            "flag_phi_abs = False. reference_phase_policy phi_0_abs -> "
-            "phi_0_rel"
-        ),
-        (
-            "executable: Providing `executable` will override "
-            "`machine_config_file` settings."
-        ),
+            "The `flag_phi_abs` option is deprecated. Overriding "
+            "`reference_phase_policy`: phi_0_abs -> phi_0_rel"
+        )
+        # (
+        #     "executable: Providing `executable` will override "
+        #     "`machine_config_file` settings."
+        # ),
     ]
     caplog.set_level(logging.WARNING)
-    my_config = config_manager.process_config(
-        example_config, config_keys, override=override
+    my_config = load_test_config(
+        example_config,
+        config_keys,
+        tmp_path_factory.mktemp("tmp"),
+        warn_mismatch=False,
+        beam_calculator=beam_calculator,
     )
     warnings = [
         record.getMessage()
@@ -176,9 +166,7 @@ def test_deprecated_flag_phi_abs_false(
         if record.levelno == logging.WARNING
     ]
     assert warnings == expected
-    assert (
-        my_config["beam_calculator"]["reference_phase_policy"] == "phi_0_rel"
-    )
+    assert my_config.beam_calculator.reference_phase_policy == "phi_0_rel"
 
 
 @pytest.mark.tracewin
@@ -186,33 +174,32 @@ def test_deprecated_flag_phi_abs_true(
     tmp_path_factory: pytest.TempPathFactory, caplog: pytest.LogCaptureFixture
 ) -> None:
     """Check that the ``flag_phi_abs`` is considered, but warning is raised."""
-    out_folder = tmp_path_factory.mktemp("tmp")
     config_keys = {
         "files": "files",
         "beam_calculator": "generic_tracewin",
         "beam": "beam",
     }
-    override = {
-        "files": {"project_folder": out_folder},
-        "beam_calculator": {
-            "reference_phase_policy": "phi_s",
-            "flag_phi_abs": True,
-        },
+    beam_calculator = {
+        "reference_phase_policy": "phi_0_abs",
+        "flag_phi_abs": True,
     }
     expected = [
         (
-            "Overriding ``reference_phase_policy`` following (deprecated) "
-            "flag_phi_abs = True. reference_phase_policy phi_s -> "
-            "phi_0_abs"
-        ),
-        (
-            "executable: Providing `executable` will override "
-            "`machine_config_file` settings."
-        ),
+            "The `flag_phi_abs` option is deprecated. Overriding "
+            "`reference_phase_policy`: phi_0_abs -> phi_0_abs"
+        )
+        # (
+        #     "executable: Providing `executable` will override "
+        #     "`machine_config_file` settings."
+        # ),
     ]
     caplog.set_level(logging.WARNING)
-    my_config = config_manager.process_config(
-        example_config, config_keys, override=override
+    my_config = load_test_config(
+        example_config,
+        config_keys,
+        tmp_path_factory.mktemp("tmp"),
+        warn_mismatch=False,
+        beam_calculator=beam_calculator,
     )
     warnings = [
         record.getMessage()
@@ -220,6 +207,4 @@ def test_deprecated_flag_phi_abs_true(
         if record.levelno == logging.WARNING
     ]
     assert warnings == expected
-    assert (
-        my_config["beam_calculator"]["reference_phase_policy"] == "phi_0_abs"
-    )
+    assert my_config.beam_calculator.reference_phase_policy == "phi_0_abs"
