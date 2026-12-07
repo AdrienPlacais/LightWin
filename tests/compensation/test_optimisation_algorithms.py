@@ -6,7 +6,6 @@ from lightwin.beam_calculation.beam_calculator import BeamCalculator
 from lightwin.beam_calculation.simulation_output.simulation_output import (
     SimulationOutput,
 )
-from lightwin.config.config_manager import load_config
 from lightwin.config.full_config import Config
 from lightwin.constants import example_config
 from lightwin.core.accelerator.accelerator import Accelerator
@@ -14,7 +13,11 @@ from lightwin.failures.fault_scenario import (
     FaultScenario,
     fault_scenario_factory,
 )
-from lightwin.ui.workflow_setup import set_up_accelerators, set_up_solvers
+from tests.pytest_helpers.config import (
+    load_test_config,
+    make_accelerators,
+    make_solver,
+)
 from tests.pytest_helpers.simulation_output import wrap_approx
 
 params = [
@@ -51,7 +54,6 @@ def config(
     request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory
 ) -> Config:
     """Set the configuration, common to all solvers."""
-    out_folder = tmp_path_factory.mktemp("tmp")
     (optimisation_algorithm,) = request.param
 
     config_keys = {
@@ -61,40 +63,31 @@ def config(
         "wtf": "generic_wtf",
         "design_space": "generic_design_space",
     }
-    override = {
-        "files": {"project_folder": out_folder},
-        "wtf": {"optimisation_algorithm": optimisation_algorithm},
-        "beam_calculator": {"flag_cython": True},
-    }
+
+    wtf = {"optimisation_algorithm": optimisation_algorithm}
     # Remove Downhill Simplex specific kwargs
     if optimisation_algorithm != "downhill_simplex":
-        override["wtf"]["optimisation_algorithm_kwargs"] = {}
-
-    return load_config(
-        example_config, config_keys, warn_mismatch=True, override=override
+        wtf["optimisation_algorithm_kwargs"] = {}
+    beam_calculator = {"flag_cython": True}
+    return load_test_config(
+        example_config,
+        config_keys,
+        tmp_path_factory.mktemp("tmp"),
+        beam_calculator=beam_calculator,
+        wtf=wtf,
     )
 
 
 @pytest.fixture(scope="class")
 def solver(config: Config) -> BeamCalculator:
     """Instantiate the solver with the proper parameters."""
-    return set_up_solvers(
-        config.files,
-        config.beam,
-        config.beam_calculator,
-        config.beam_calculator_post,
-        reset_factory=True,
-    )[0]
+    return make_solver(config)
 
 
 @pytest.fixture(scope="class")
 def accelerators(solver: BeamCalculator, config: Config) -> list[Accelerator]:
     """Create ref linac, linac we will break, compute ref simulation_output."""
-    solvers = (solver,)
-    accelerators, _ = set_up_accelerators(config, solvers)
-    adapted = [sublist[0] for sublist in accelerators.values()]
-    solver.compute(adapted[0])
-    return adapted
+    return make_accelerators(config, solver, compute_reference=True)
 
 
 @pytest.fixture(scope="class")

@@ -21,7 +21,7 @@ class ConfigFileNotFoundError(FileNotFoundError):
 
 
 class InvalidTomlSyntaxError(ValueError):
-    """Custom exception raised for invalid TOML syntax."""
+    """Custom exception raised for invalid ``TOML`` syntax."""
 
 
 def load_config(
