@@ -60,17 +60,8 @@ def set_up_solvers(
     if reset_factory:
         BeamCalculatorsFactory.reset()
         BeamCalculator.reset_ids()
-    factory = BeamCalculatorsFactory(
-        files=files.to_legacy(), beam=beam.to_legacy()
-    )
-    beam_calculators = factory.run_all(
-        [
-            beam_calculator.to_legacy(),
-            None
-            if beam_calculator_post is None
-            else beam_calculator_post.to_legacy(),
-        ]
-    )
+    factory = BeamCalculatorsFactory(files=files, beam=beam)
+    beam_calculators = factory.run_all([beam_calculator, beam_calculator_post])
     return beam_calculators
 
 

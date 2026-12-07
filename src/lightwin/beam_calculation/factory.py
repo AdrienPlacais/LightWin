@@ -2,6 +2,10 @@
 
 import logging
 
+from lightwin.beam_calculation.config import BeamCalculatorConfig
+from lightwin.core.beam_config import BeamConfig
+from lightwin.core.files_config import FilesConfig
+
 logger = logging.getLogger(__name__)
 from collections.abc import Sequence
 from pathlib import Path
@@ -12,11 +16,7 @@ from lightwin.beam_calculation.cy_envelope_1d.envelope_1d import CyEnvelope1D
 from lightwin.beam_calculation.envelope_1d.envelope_1d import Envelope1D
 from lightwin.beam_calculation.envelope_3d.envelope_3d import Envelope3D
 from lightwin.beam_calculation.tracewin.tracewin import TraceWin
-from lightwin.util.typing import (
-    EXPORT_PHASES_T,
-    REFERENCE_PHASE_POLICY_T,
-    BeamKwargs,
-)
+from lightwin.util.typing import EXPORT_PHASES_T, REFERENCE_PHASE_POLICY_T
 
 BEAM_CALCULATORS = ("Envelope1D", "TraceWin", "Envelope3D")  #:
 BEAM_CALCULATORS_T = Literal["Envelope1D", "TraceWin", "Envelope3D"]
@@ -74,16 +74,8 @@ class BeamCalculatorsFactory:
         """
         cls._instance = None
 
-    def __init__(
-        self, files: dict[str, Any], beam: BeamKwargs, **kwargs: dict
-    ) -> None:
+    def __init__(self, files: FilesConfig, beam: BeamConfig) -> None:
         """Set up factory with arguments common to all |BC|.
-
-        Note
-        ----
-        This object was designed to work with constant ``files`` and ``beam``.
-        If those dictionaries happen to change during the execution of the
-        script, execute `BeamCalculatorsFactory.reset()`.
 
         Note
         ----
@@ -94,21 +86,18 @@ class BeamCalculatorsFactory:
         Parameters
         ----------
         files :
-            Configuration entries for the input/output paths.
+            Configuration for the input/output paths.
         beam :
-            Configuration dictionary holding the initial beam parameters.
-        kwargs :
-            Other keyword arguments, not used for the moment.
+            Configuration holding the initial beam parameters.
 
         """
         if hasattr(self, "_initialized"):
             return
 
-        self._beam_kwargs = beam
+        self._beam_kwargs = beam.to_legacy()
         self._initialized = True
 
-        # self._patch_to_remove_misunderstood_key()
-        self._original_dat_dir: Path = files["dat_file"].parent
+        self._original_dat_dir: Path = files.dat_file.parent
         self._cache: dict[int, BeamCalculator] = {}
 
     def _patch_to_remove_misunderstood_key(
@@ -124,13 +113,7 @@ class BeamCalculatorsFactory:
         beam_calculator_kw.pop("simulation type", None)
 
     def run(
-        self,
-        reference_phase_policy: REFERENCE_PHASE_POLICY_T,
-        tool: BEAM_CALCULATORS_T,
-        export_phase: EXPORT_PHASES_T,
-        flag_cython: bool = False,
-        force_new: bool = False,
-        **beam_calculator_kw,
+        self, config: BeamCalculatorConfig, force_new: bool = False
     ) -> BeamCalculator:
         """Create a single |BC|.
 
@@ -144,25 +127,24 @@ class BeamCalculatorsFactory:
 
         Parameters
         ----------
-        reference_phase_policy :
-            How reference phase of |CS| will be initialized.
-        tool :
-            The name of the beam calculator to construct.
-        export_phase :
-            The type of phase you want to export for your ``FIELD_MAP``.
-        flag_cython :
-            If the beam calculator involves loading cython field maps.
+        config :
+            Configuration for the |BC| to create. Its ``tool`` selects the
+            actual |BC| class.
         force_new :
             To force creation of a new |BC|.
-        beam_calculator_kw :
-            Additional arguments from the beam calculator table in the
-            ``TOML``.
 
         Returns
         -------
             An instance of the proper beam calculator.
 
         """
+        beam_calculator_kw = config.to_legacy()
+        reference_phase_policy = beam_calculator_kw.pop(
+            "reference_phase_policy"
+        )
+        tool = beam_calculator_kw.pop("tool")
+        export_phase = beam_calculator_kw.pop("export_phase")
+        flag_cython = beam_calculator_kw.pop("flag_cython", False)
         self._patch_to_remove_misunderstood_key(beam_calculator_kw)
         cache_key = self._make_cache_key(
             reference_phase_policy=reference_phase_policy,
@@ -213,14 +195,14 @@ class BeamCalculatorsFactory:
 
     def run_all(
         self,
-        beam_calculators_kw: Sequence[dict[str, Any] | None],
+        beam_calculators_config: Sequence[BeamCalculatorConfig | None],
         force_new: bool = False,
     ) -> tuple[BeamCalculator, ...]:
         """Create all the beam calculators."""
         beam_calculators = [
-            self.run(force_new=force_new, **beam_calculator_kw)
-            for beam_calculator_kw in beam_calculators_kw
-            if beam_calculator_kw is not None
+            self.run(config, force_new=force_new)
+            for config in beam_calculators_config
+            if config is not None
         ]
         return tuple(beam_calculators)
 

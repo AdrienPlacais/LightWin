@@ -11,6 +11,7 @@ from pydantic import ValidationError
 pytestmark = pytest.mark.smoke
 from lightwin.core.beam_config import BeamConfig
 from lightwin.core.beam_specs import BEAM_CONFIG, BeamTableConfSpec
+from lightwin.util.typing import BEAM_KEYS
 
 
 @pytest.fixture
@@ -37,6 +38,12 @@ def test_parity_with_legacy_specs(beam_toml: dict[str, Any]) -> None:
     assert new.keys() == legacy.keys()
     for key, value in legacy.items():
         np.testing.assert_allclose(new[key], value, err_msg=key)
+
+
+def test_legacy_keys_match_beam_keys(beam_toml: dict[str, Any]) -> None:
+    """Check that ``to_legacy`` holds the keys the solvers expect."""
+    legacy = BeamConfig.model_validate(beam_toml).to_legacy()
+    assert set(legacy) == set(BEAM_KEYS)
 
 
 def test_sigma_is_converted_to_array(beam_toml: dict[str, Any]) -> None:
