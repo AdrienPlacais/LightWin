@@ -48,12 +48,13 @@ def make_solver(config: Config) -> BeamCalculator:
 
 
 def make_accelerators(
-    config: Config, solver: BeamCalculator
+    config: Config, solver: BeamCalculator, compute_reference: bool = False
 ) -> list[Accelerator]:
     """Create reference and broken accelerators, compute the reference."""
     accelerators, _ = set_up_accelerators(config, (solver,))
     adapted = [sublist[0] for sublist in accelerators.values()]
-    solver.compute(adapted[0])
+    if compute_reference:
+        solver.compute(adapted[0])
     return adapted
 
 

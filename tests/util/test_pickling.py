@@ -58,7 +58,7 @@ def solver(config: Config) -> BeamCalculator:
 @pytest.fixture(scope="module")
 def accelerators(solver: BeamCalculator, config: Config) -> list[Accelerator]:
     """Create ref linac, linac we will break, compute ref simulation_output."""
-    return make_accelerators(config, solver)
+    return make_accelerators(config, solver, compute_reference=True)
 
 
 @pytest.fixture(scope="module")
