@@ -9,12 +9,13 @@
 
 import logging
 
+from lightwin.ui.workflow_setup import set_up_solvers
+
 logger = logging.getLogger(__name__)
 from collections.abc import Collection
 from pathlib import Path
 
 import lightwin.config.config_manager as con
-from lightwin.beam_calculation.factory import BeamCalculatorsFactory
 from lightwin.beam_calculation.simulation_output.simulation_output import (
     SimulationOutput,
 )
@@ -87,17 +88,20 @@ def compare_beam_calculators(
         kwargs for the :func:`output_comparison`.
 
     """
-    configuration = con.process_config(toml_filepath, toml_keys)
-
-    beam_calculator_factory = BeamCalculatorsFactory(**configuration)
-    beam_calculators = beam_calculator_factory.run_all()
+    configuration = con.load_config(toml_filepath, toml_keys)
+    beam_calculators = set_up_solvers(
+        configuration.files,
+        configuration.beam,
+        configuration.beam_calculator,
+        configuration.beam_calculator_post,
+    )
 
     accelerators, simulation_outputs = compute_beams(
-        beam_calculators, configuration["files"]
+        beam_calculators, configuration
     )
 
     kwargs = {"save_fig": True, "clean_fig": True}
-    _ = plot.factory(accelerators, configuration["plots"], **kwargs)
+    _ = plot.factory(accelerators, configuration.plots.to_legacy(), **kwargs)
 
     for test in tests:
         msg = output_comparison(

@@ -9,13 +9,13 @@ These files hold the initial value and bounds for every cavity :math:`k_e`,
 
 import logging
 
+from lightwin.ui.workflow_setup import set_up
+
 logger = logging.getLogger(__name__)
 from pathlib import Path
 
-import lightwin.config.config_manager as con
-from lightwin.beam_calculation.factory import BeamCalculatorsFactory
+from lightwin.config.config_manager import load_config
 from lightwin.optimisation.design_space.factory import get_design_space_factory
-from lightwin.scripts.scripts_shorthands import compute_beam
 
 
 def generate_design_space_files(
@@ -31,23 +31,22 @@ def generate_design_space_files(
         Keys of the configuration file.
 
     """
-    configuration = con.process_config(toml_filepath, toml_keys)
-    if configuration["design_space"]["design_space_preset"] != "everything":
+    config = load_config(toml_filepath, toml_keys)
+    if config.design_space["design_space_preset"] != "everything":
         logger.warning(
             "Modifying the design_space_preset entry to have all the possible "
             "variables and constraints in the output file."
         )
-        configuration["design_space"]["design_space_preset"] = "everything"
+        config.design_space["design_space_preset"] = "everything"
 
-    beam_calculator_factory = BeamCalculatorsFactory(**configuration)
-    beam_calculator = beam_calculator_factory.run_all()[0]
-    accelerator, _ = compute_beam(beam_calculator, configuration["files"])
+    _, accelerators, _, _ = set_up(config)
 
+    accelerator = accelerators[0][0]
     # Take only the FieldMap objects
     cavities = accelerator.elts.l_cav
 
     design_space_factory = get_design_space_factory(
-        **configuration["design_space"]
+        config.design_space.to_legacy()
     )
     design_space = design_space_factory.create(
         compensating_elements=cavities, reference_elements=cavities

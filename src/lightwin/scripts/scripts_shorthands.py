@@ -6,19 +6,19 @@
 """
 
 from collections.abc import Collection
-from typing import Any
 
 from lightwin.beam_calculation.beam_calculator import BeamCalculator
 from lightwin.beam_calculation.simulation_output.simulation_output import (
     SimulationOutput,
 )
+from lightwin.config.full_config import Config
 from lightwin.core.accelerator.accelerator import Accelerator
-from lightwin.core.accelerator.factory import NoFault
+from lightwin.ui.workflow_setup import set_up_accelerators
 
 
 def compute_beam(
-    beam_calculator: BeamCalculator, config: dict[str, dict[str, Any]]
-) -> tuple[Accelerator, SimulationOutput]:
+    beam_calculator: BeamCalculator, config: Config
+) -> tuple[dict[int, list[Accelerator]], SimulationOutput]:
     """Create the |A| and compute beam in it.
 
     Parameters
@@ -26,27 +26,25 @@ def compute_beam(
     beam_calculator :
         Solver to use.
     config :
-        Full configuration dictionary.
+        Full validated configuration.
 
     Returns
     -------
         An accelerator with its |SO|.
 
     """
-    accelerator_factory = NoFault(beam_calculators=beam_calculator, **config)
-    accelerator = accelerator_factory.run()
-    simulation_output = beam_calculator.compute(accelerator)
+    accelerator, _ = set_up_accelerators(config, (beam_calculator,))
+    simulation_output = beam_calculator.compute(accelerator[0][0])
     return accelerator, simulation_output
 
 
 def compute_beams(
-    beam_calculators: Collection[BeamCalculator], config_files: dict[str, Any]
-) -> tuple[list[Accelerator], list[SimulationOutput]]:
+    beam_calculators: Collection[BeamCalculator], config: Config
+) -> tuple[dict[int, list[Accelerator]], list[SimulationOutput]]:
     """Propagate beam with all |BC|."""
-    accelerators, simulation_outputs = zip(
-        *(
-            compute_beam(beam_calculator, config_files)
-            for beam_calculator in beam_calculators
-        )
-    )
+    accelerators, _ = set_up_accelerators(config, tuple(beam_calculators))
+    simulation_outputs = [
+        bc.compute(accel)
+        for bc, accel in zip(beam_calculators, accelerators[0], strict=True)
+    ]
     return accelerators, simulation_outputs
