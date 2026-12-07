@@ -10,7 +10,7 @@ from lightwin.beam_calculation.envelope_1d.envelope_1d import Envelope1D
 from lightwin.config.config_manager import load_config, process_config
 from lightwin.config.full_config import Config
 from lightwin.ui import workflow_setup
-from lightwin.ui.workflow_setup import _WTF, _plot, set_up_solvers
+from lightwin.ui.workflow_setup import _plot, set_up_solvers
 
 pytestmark = pytest.mark.smoke
 
@@ -64,20 +64,6 @@ def test_set_up_solvers_from_models(config: Config) -> None:
     )
     assert len(beam_calculators) == 1
     assert isinstance(beam_calculators[0], Envelope1D)
-
-
-def test_resolved_wtf_can_be_validated_again() -> None:
-    """Check the table written by an automatic study is a valid ``wtf``."""
-    resolved = {
-        "strategy": "k out of n",
-        "id_nature": "name",
-        "automatic_study": "single cavity failures",
-        "failed": [["FM1"], ["FM2"]],
-        "k": 4,
-        "index_offset": 0,
-    }
-    wtf = _WTF.validate_python(resolved)
-    assert wtf.failed == [["FM1"], ["FM2"]]
 
 
 def test_missing_plots_table_skips_the_plots(

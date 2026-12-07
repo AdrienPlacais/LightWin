@@ -13,10 +13,12 @@ from lightwin.core.accelerator.accelerator import (
     ACCELERATOR_STATUS_T,
     Accelerator,
 )
+from lightwin.core.beam_config import BeamConfig
 from lightwin.core.elements.field_maps.field_map import FieldMap
+from lightwin.core.files_config import FilesConfig
 from lightwin.failures.strategy import determine_cavities
+from lightwin.optimisation.wtf_config import WtfConfig
 from lightwin.util.pickling import MyCloudPickler, MyPickler
-from lightwin.util.typing import BeamKwargs
 
 
 class AcceleratorFactory:
@@ -25,9 +27,8 @@ class AcceleratorFactory:
     def __init__(
         self,
         beam_calculators: BeamCalculator | Sequence[BeamCalculator | None],
-        files: dict[str, Any],
-        beam: BeamKwargs,
-        **kwargs,
+        files: FilesConfig,
+        beam: BeamConfig,
     ) -> None:
         """Facilitate creation of |A| objects.
 
@@ -39,12 +40,13 @@ class AcceleratorFactory:
             Configuration entries for the input/output paths.
         beam :
             Configuration dictionary holding the initial beam parameters.
-        kwargs :
-            Other configuration dictionaries.
 
         """
-        self.dat_file = files["dat_file"]
-        self.project_folder = files["project_folder"]
+        assert files.project_folder is not None, (
+            "Call set_up_files before creating Accelerators"
+        )
+        self.dat_file = files.dat_file
+        self.project_folder = files.project_folder
         #: Parsed dictionary holding path to the different pickles. Typical
         #: structure:
         #:
@@ -73,7 +75,7 @@ class AcceleratorFactory:
         #:    }
         #:
         self._pickle_paths = self._parse_pickle_config(
-            files.get("pickle_paths", {})
+            files.pickle_paths or {}
         )
 
         if isinstance(beam_calculators, BeamCalculator):
@@ -97,8 +99,8 @@ class AcceleratorFactory:
         return self._pickler
 
     def create_all(
-        self, wtf: dict[str, Any] | None = None
-    ) -> tuple[dict[int, list[Accelerator]], dict[str, Any] | None]:
+        self, wtf: WtfConfig | None = None
+    ) -> tuple[dict[int, list[Accelerator]], WtfConfig | None]:
         """Create reference and broken accelerators.
 
         Also loads any additional pre-computed accelerators from pickle files
@@ -284,7 +286,8 @@ class AcceleratorFactory:
             accelerator_path=output_path,
             list_of_elements_factory=self._elts_factory,
             pickle_path=pickle_path,
-            **self._beam,
+            e_mev=self._beam.e_mev,
+            sigma=self._beam.sigma,
         )
 
         self._check_consistency_reference_phase_policies(accelerator.l_cav)
@@ -441,6 +444,7 @@ class AcceleratorFactory:
         """
         parsed: dict[int, str | dict[str, str]] = {}
 
+        pickle_config = dict(pickle_config)
         ref = pickle_config.pop("Reference", None)
         if not isinstance(ref, (str, Path)) and ref is not None:
             logger.error(

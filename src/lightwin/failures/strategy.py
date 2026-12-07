@@ -7,6 +7,10 @@ In particular, it answers the question:
     In order to add a compensation strategy, you must add it to the
     :data:`STRATEGIES_MAPPING` dict.
 
+.. todo::
+   Find a way to fix the circular import other than using
+   ``typing.TYPE_CHECKING``.
+
 """
 
 from __future__ import annotations
@@ -17,7 +21,7 @@ logger = logging.getLogger(__name__)
 from collections.abc import Sequence
 from functools import partial
 from pprint import pformat
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from lightwin.core.elements.field_maps.field_map import FieldMap
 from lightwin.core.list_of_elements.helper import (
@@ -37,6 +41,9 @@ from lightwin.failures.helper import (
 )
 from lightwin.util.helper import flatten
 from lightwin.util.typing import ID_NATURE_T
+
+if TYPE_CHECKING:
+    from lightwin.optimisation.wtf_config import WtfConfig
 
 
 def failed_and_compensating(
@@ -488,8 +495,8 @@ STRATEGIES_T = Literal[
 
 
 def determine_cavities(
-    elts: ListOfElements, wtf: dict[str, Any]
-) -> tuple[int, dict[str, Any]]:
+    elts: ListOfElements, wtf: WtfConfig
+) -> tuple[int, WtfConfig]:
     """Expand the ``wtf`` failure specification into explicit failure lists.
 
     Parameters
@@ -505,7 +512,7 @@ def determine_cavities(
     int
         The number of fault scenarios. This is also the length of the
         ``failed`` list.
-    dict[str, Any]
+    WtfConfig
         A new wtf dict ready to pass to :meth:`.FaultScenarioFactory.create`.
         In particular, if an automatic study is required, find all the cavities
         to study.
@@ -516,14 +523,12 @@ def determine_cavities(
       the meaning of the user's config.
 
     """
-    new_wtf = dict(wtf)
-
-    id_nature: ID_NATURE_T = wtf.get("id_nature")
-    failed: NESTED_ELEMENTS_ID | list[NESTED_ELEMENTS_ID] = wtf.get("failed")
-    automatic_study: AUTOMATIC_STUDY_T | None = wtf.get("automatic_study")
+    id_nature = wtf.id_nature
+    failed = wtf.failed
+    automatic_study = wtf.automatic_study
 
     if automatic_study is None:
-        return len(failed), new_wtf
+        return len(failed), wtf
 
     if id_nature not in ("section", "lattice"):
         logger.error(
@@ -561,9 +566,9 @@ def determine_cavities(
         f"List of failed cavities:\n{pformat(new_failed)}"
     )
 
-    new_wtf["id_nature"] = "name"
-    new_wtf["failed"] = new_failed
-    return len(new_failed), new_wtf
+    return len(new_failed), wtf.model_copy(
+        update={"id_nature": "name", "failed": new_failed}
+    )
 
 
 #: Allowed values for the ``automatic_study`` key of ``wtf`` configuration

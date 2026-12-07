@@ -1,14 +1,9 @@
 """Define helper functions to set up LightWin workflow."""
 
 import logging
-from typing import cast
-
-from lightwin.util.typing import BeamKwargs
 
 logger = logging.getLogger(__name__)
 from collections.abc import Collection
-
-from pydantic import TypeAdapter
 
 from lightwin.beam_calculation.beam_calculator import BeamCalculator
 from lightwin.beam_calculation.config import BeamCalculatorConfig
@@ -26,10 +21,7 @@ from lightwin.failures.fault_scenario import (
     FaultScenarioFactory,
 )
 from lightwin.optimisation.objective.factory import ObjectiveFactory
-from lightwin.optimisation.wtf_config import WtfConfig
 from lightwin.visualization import plot
-
-_WTF = TypeAdapter(WtfConfig)
 
 
 def set_up_solvers(
@@ -109,17 +101,10 @@ def set_up_accelerators(
         asked. Otherwise, just return the same object.
 
     """
-    factory = AcceleratorFactory(
-        beam_calculators,
-        files=config.files.to_legacy(),
-        beam=cast(BeamKwargs, config.beam.to_legacy()),
-    )
-    wtf = None if config.wtf is None else config.wtf.to_legacy()
-    accelerators, updated_wtf = factory.create_all(wtf)
+    factory = AcceleratorFactory(beam_calculators, config.files, config.beam)
+    accelerators, updated_wtf = factory.create_all(config.wtf)
     if updated_wtf is not None:
-        config = config.model_copy(
-            update={"wtf": _WTF.validate_python(updated_wtf)}
-        )
+        config = config.model_copy(update={"wtf": updated_wtf})
 
     return accelerators, config
 
