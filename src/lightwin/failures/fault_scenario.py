@@ -137,7 +137,10 @@ class FaultScenario(list[Fault]):
             beam_calculator=beam_calculator,
             reference_simulation_output=self._reference_simulation_output,
             accelerator_id=fix_acc.id,
-            **wtf,
+            optimisation_algorithm_kwargs=wtf.get(
+                "optimisation_algorithm_kwargs"
+            ),
+            history_kwargs=wtf.get("history_kwargs"),
         )
         self._objective_factories: list[ObjectiveFactory] = []
         if self.skip_optimization:
@@ -562,9 +565,7 @@ class FaultScenarioFactory:
         """
         self._accelerators = accelerators
         self._beam_calculator = beam_calc
-        self._design_space_factory = get_design_space_factory(
-            **design_space.to_legacy()
-        )
+        self._design_space_factory = get_design_space_factory(design_space)
         self._objective_factory_class = objective_factory_class
 
         for index, acc in accelerators.items():

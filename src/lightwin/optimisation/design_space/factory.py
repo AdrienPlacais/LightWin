@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 from abc import ABC
 from collections.abc import Callable, Collection, Sequence
 from pathlib import Path
-from typing import Any, Unpack
+from typing import Any
 
 from lightwin.core.elements.element import Element
 from lightwin.core.elements.field_maps.field_map import FieldMap
@@ -24,6 +24,7 @@ from lightwin.optimisation.design_space.helper import (
     same_value_as_nominal,
 )
 from lightwin.optimisation.design_space.variable import Variable
+from lightwin.optimisation.design_space_config import DesignSpaceConfig
 from lightwin.util.typing import (
     CONSTRAINTS,
     CONSTRAINTS_T,
@@ -31,7 +32,6 @@ from lightwin.util.typing import (
     GETTABLE_FIELD_MAP,
     VARIABLES,
     VARIABLES_T,
-    DesignSpaceKw,
 )
 
 
@@ -445,22 +445,18 @@ DESIGN_SPACE_FACTORY_PRESETS: dict[
 }  #:
 
 
-def get_design_space_factory(
-    design_space_preset: DESIGN_SPACES_T = "SyncPhaseAmplitude",
-    **design_space_kw: Unpack[DesignSpaceKw],
-) -> DesignSpaceFactory:
+def get_design_space_factory(config: DesignSpaceConfig) -> DesignSpaceFactory:
     """Select proper factory, instantiate it and return it.
 
     Parameters
     ----------
-    design_space_preset :
-        design_space_preset
-    design_space_kw :
-        design_space_kw
+    config :
+        Validated ``[design_space]`` table. The entries that are not used by
+        the factory itself are the limits, and are stored in
+        :attr:`.DesignSpaceFactory.limits_from_design_space_kw`.
 
     """
-    design_space_factory_class = DESIGN_SPACE_FACTORY_PRESETS[
-        design_space_preset
-    ]
-    design_space_factory = design_space_factory_class(**design_space_kw)
-    return design_space_factory
+    design_space_kw = config.to_legacy()
+    preset = design_space_kw.pop("design_space_preset")
+
+    return DESIGN_SPACE_FACTORY_PRESETS[preset](**design_space_kw)

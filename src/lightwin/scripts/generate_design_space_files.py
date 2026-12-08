@@ -45,9 +45,7 @@ def generate_design_space_files(
     # Take only the FieldMap objects
     cavities = accelerator.elts.l_cav
 
-    design_space_factory = get_design_space_factory(
-        config.design_space.to_legacy()
-    )
+    design_space_factory = get_design_space_factory(config.design_space)
     design_space = design_space_factory.create(
         compensating_elements=cavities, reference_elements=cavities
     )

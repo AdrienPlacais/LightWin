@@ -398,10 +398,10 @@ class OptimizationHistory:
         objectives_names :
             Names of objectives.
         get_args, get_kwargs :
-            args and kwargs passed to the ``SimulationOutput.get`` method. Used
-            to add some values to the output files.
+            args and kwargs passed to the :meth:`.SimulationOutput.get` method.
+            Used to add some values to the output files.
         get_kwargs :
-            Keyword arguments for the SimulationOutput.get method.
+            Keyword arguments for the :meth:`.SimulationOutput.get` method.
         folder :
             Where the histories will be saved. If not provided or None is
             given, this class will not have any effect and every public method
@@ -420,9 +420,7 @@ class OptimizationHistory:
         self._folder = folder
 
         self._get_args = get_args
-        if get_kwargs is None:
-            get_kwargs = {}
-        self._get_kwargs = get_kwargs
+        self._get_kwargs = get_kwargs or {}
 
         self._rename_previous_files()
 

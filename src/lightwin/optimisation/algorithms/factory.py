@@ -90,7 +90,8 @@ class OptimisationAlgorithmFactory:
         beam_calculator: BeamCalculator,
         reference_simulation_output: SimulationOutput,
         accelerator_id: str,
-        **wtf: Any,
+        optimisation_algorithm_kwargs: dict[str, Any] | None = None,
+        history_kwargs: dict[str, Any] | None = None,
     ) -> None:
         """Save properties common to every optimization algorithhm.
 
@@ -105,16 +106,24 @@ class OptimisationAlgorithmFactory:
         accelerator_id :
             Associated solution :attr:`.Accelerator.id`. Looks like:
             ``0000001_Solution``.
-        kwargs :
-            Other keyword arguments that will be passed to the
-            :class:`.OptimisationAlgorithm`.
-        wtf :
-            What To Fit arguments.
+        optimisation_algorithm_kwargs :
+            Keyword arguments for the algorithm, as set in the ``[wtf]`` table.
+        history_kwargs :
+            Keyword arguments for :class:`.OptimizationHistory`, as set in the
+            ``[wtf]`` table.
 
         """
         self._class = ALGORITHM_SELECTOR[opti_method]
         self._beam_calculator = beam_calculator
-        self._wtf = wtf
+        user_kwargs = {
+            "optimisation_algorithm_kwargs": optimisation_algorithm_kwargs,
+            "history_kwargs": history_kwargs,
+        }
+        self._user_kwargs = {
+            key: value
+            for key, value in user_kwargs.items()
+            if value is not None
+        }
         self._reference_simulation_output = reference_simulation_output
         self._accelerator_id = accelerator_id
 
@@ -129,8 +138,7 @@ class OptimisationAlgorithmFactory:
         default_kwargs = self._make_default_kwargs(
             compensating_elements, objective_factory, design_space, subset_elts
         )
-        self._log_common_keys(self._wtf, default_kwargs)
-        final_kwargs = {**default_kwargs, **self._wtf}
+        final_kwargs = {**default_kwargs, **self._user_kwargs}
         algorithm = self._class(**final_kwargs)
         return algorithm
 
@@ -212,28 +220,3 @@ class OptimisationAlgorithmFactory:
             "reference_simulation_output": self._reference_simulation_output,
         }
         return default_kwargs
-
-    def _log_common_keys(
-        self, user_kwargs: dict[str, Any], default_kwargs: dict[str, Any]
-    ) -> None:
-        """Log when user-provided and default kwargs overlap.
-
-        Parameters
-        ----------
-        user_kwargs :
-            kwargs as defined in the :attr:`.Fault.optimisation_algorithm`
-            (they have precedence).
-        default_kwargs :
-            kwargs as defined in the `_optimisation_algorithm_kwargs` (they
-            will be overriden as they are considered as "default" or "fallback"
-            values).
-
-        """
-        overlap = user_kwargs.keys() & default_kwargs.keys()
-        if not overlap:
-            return
-        logger.info(
-            "Overlapping OptimisationAlgorithm kwargs detected:\n"
-            f"{', '.join(overlap)}. User-provided values (from FaultScenario) "
-            "will override defaults."
-        )
