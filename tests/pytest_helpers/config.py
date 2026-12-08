@@ -65,8 +65,5 @@ def make_fault_scenario(
     assert config.wtf is not None
     assert config.design_space is not None
     return fault_scenario_factory(
-        accelerators,
-        solver,
-        config.wtf.to_legacy(),
-        config.design_space.to_legacy(),
+        accelerators, solver, config.wtf, config.design_space
     )[0]

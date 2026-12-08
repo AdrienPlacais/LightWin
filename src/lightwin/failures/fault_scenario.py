@@ -5,6 +5,8 @@ the required |FS| objects.
 
 """
 
+from __future__ import annotations
+
 import datetime
 import logging
 
@@ -12,7 +14,7 @@ logger = logging.getLogger(__name__)
 import time
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Self, overload
+from typing import TYPE_CHECKING, Any, Self
 
 from lightwin.beam_calculation.beam_calculator import BeamCalculator
 from lightwin.beam_calculation.simulation_output.simulation_output import (
@@ -50,8 +52,11 @@ from lightwin.util.typing import (
     REFERENCE_PHASE_POLICY_T,
     REFERENCE_PHASES,
     REFERENCE_PHASES_T,
-    DesignSpaceKw,
 )
+
+if TYPE_CHECKING:
+    from lightwin.optimisation.design_space_config import DesignSpaceConfig
+    from lightwin.optimisation.wtf_config import WtfConfig
 
 
 class FaultScenario(list[Fault]):
@@ -529,7 +534,7 @@ class FaultScenarioFactory:
         self,
         accelerators: dict[int, list[Accelerator]],
         beam_calc: BeamCalculator,
-        design_space: DesignSpaceKw,
+        design_space: DesignSpaceConfig,
         objective_factory_class: type[ObjectiveFactory] | None = None,
     ) -> None:
         """Init solver parameters for each non-unpickled |A|.
@@ -543,7 +548,7 @@ class FaultScenarioFactory:
         beam_calc :
             The solver that will be called during the optimisation process.
         design_space :
-            The design space arguments from the TOML configuration file.
+            The validated ``[design_space]`` table.
         objective_factory_class :
             If provided, will override the ``objective_preset``. Used to let
             user define it's own :class:`.ObjectiveFactory` without altering
@@ -557,7 +562,9 @@ class FaultScenarioFactory:
         """
         self._accelerators = accelerators
         self._beam_calculator = beam_calc
-        self._design_space_factory = get_design_space_factory(**design_space)
+        self._design_space_factory = get_design_space_factory(
+            **design_space.to_legacy()
+        )
         self._objective_factory_class = objective_factory_class
 
         for index, acc in accelerators.items():
@@ -570,37 +577,20 @@ class FaultScenarioFactory:
 
                 beam_calc.init_solver_parameters(a)
 
-    @overload
-    def create(
-        self, failed: NESTED_ELEMENTS_ID, compensating_manual: None, **wtf
-    ) -> list[FaultScenario]: ...
-
-    @overload
-    def create(
-        self,
-        failed: list[NESTED_ELEMENTS_ID],
-        compensating_manual: list[NESTED_ELEMENTS_ID],
-        **wtf,
-    ) -> list[FaultScenario]: ...
-
-    def create(
-        self,
-        failed: NESTED_ELEMENTS_ID | list[NESTED_ELEMENTS_ID],
-        compensating_manual: list[NESTED_ELEMENTS_ID] | None = None,
-        **wtf,
-    ) -> list[FaultScenario]:
+    def create(self, wtf: WtfConfig) -> list[FaultScenario]:
         """Instantiate fault scenarios.
 
         Parameters
         ----------
-        failed :
-            Index or name of the failed cavities.
-        compensating_manual :
-            List of compensating cavities associated with ``failed``.
         wtf :
-            The WhatToFit table of the ``TOML`` configuration file.
+            The validated ``[wtf]`` (WhatToFit) table. ``failed`` and, for the
+            manual strategy, ``compensating_manual`` are used here; the
+            remaining entries are paasssed to every :class:`.FaultScenario`.
 
         """
+        wtf_kw = wtf.to_legacy()
+        failed = wtf_kw.pop("failed")
+        compensating_manual = wtf_kw.pop("compensating_manual", None)
         fault_scenarios: list[FaultScenario] = []
 
         if len(failed) != len(self._accelerators) - 1:
@@ -625,7 +615,7 @@ class FaultScenarioFactory:
                 ref_acc=ref_acc,
                 fix_acc=accelerators_by_scenario[0],
                 beam_calculator=self._beam_calculator,
-                wtf=wtf,
+                wtf=wtf_kw,
                 design_space_factory=self._design_space_factory,
                 fault_idx=failed[index - 1],
                 comp_idx=comp_idx,
@@ -639,8 +629,8 @@ class FaultScenarioFactory:
 def fault_scenario_factory(
     accelerators: list[Accelerator],
     beam_calc: BeamCalculator,
-    wtf: dict[str, Any],
-    design_space: DesignSpaceKw,
+    wtf: WtfConfig,
+    design_space: DesignSpaceConfig,
     objective_factory_class: type[ObjectiveFactory] | None = None,
     **kwargs,
 ) -> list[FaultScenario]:
@@ -692,7 +682,7 @@ def fault_scenario_factory(
         design_space=design_space,
         objective_factory_class=objective_factory_class,
     )
-    return factory.create(**wtf)
+    return factory.create(wtf)
 
 
 def _force_element_to_index_method_creation(

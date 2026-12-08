@@ -140,7 +140,7 @@ def set_up_faults(
     factory = FaultScenarioFactory(
         accelerators,
         beam_calculator,
-        config.design_space.to_legacy(),
+        config.design_space,
         objective_factory_class=objective_factory_class,
     )
 
