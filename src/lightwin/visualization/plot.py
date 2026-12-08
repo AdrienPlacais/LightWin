@@ -41,6 +41,7 @@ from lightwin.failures.fault import Fault
 from lightwin.failures.fault_scenario import FaultScenario
 from lightwin.util.typing import GETTABLE_SIMULATION_OUTPUT_T
 from lightwin.visualization import structure
+from lightwin.visualization.config import PlotsConfig
 from lightwin.visualization.data_getter import all_accelerators_data
 from lightwin.visualization.helper import (
     X_AXIS_T,
@@ -129,7 +130,7 @@ ERROR_REFERENCE = "ref accelerator (1st solv w/ 1st solv, 2nd w/ 2nd)"
 # =============================================================================
 def factory(
     accelerators: dict[int, list[Accelerator]],
-    plots: dict[str, Any],
+    plots: PlotsConfig,
     save_fig: bool = True,
     clean_fig: bool = True,
     fault_scenarios: Sequence[FaultScenario] | None = None,
@@ -153,7 +154,7 @@ def factory(
             }
 
     plots :
-        The plot ``TOML`` table.
+        The validated ``[plot]`` table.
     save_fig :
         If Figures should be saved.
     clean_fig :
@@ -187,9 +188,8 @@ def factory(
         )
 
     plots_presets, plots_kwargs = (
-        _separate_plot_presets_from_plot_modificators(plots)
+        _separate_plot_presets_from_plot_modificators(plots.to_legacy())
     )
-    merged_kwargs = kwargs | plots_kwargs
 
     plot_groups = _build_plot_groups(accelerators)
 
@@ -201,7 +201,7 @@ def factory(
             clean_fig=clean_fig,
             fault_scenarios=fault_scenarios,
             only_solver_id=only_solver_id,
-            **_proper_kwargs(preset, merged_kwargs),
+            **_proper_kwargs(preset, plots_kwargs),
         )
         for accelerators_to_plot in plot_groups
         for preset, plot_me in plots_presets.items()

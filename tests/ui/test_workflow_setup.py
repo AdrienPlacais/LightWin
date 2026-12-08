@@ -82,19 +82,21 @@ def test_missing_plots_table_skips_the_plots(
     assert "skipping plots" in caplog.text
 
 
-def test_plots_receive_the_legacy_tables(
+def test_plots_receive_the_plots_tables(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Check that ``plot.factory`` still gets one dictionary per table."""
+    """Check that ``plot.factory`` gets the table and the extra arguments."""
     received: dict[str, Any] = {}
     monkeypatch.setattr(
         workflow_setup.plot,
         "factory",
-        lambda accelerators, **kwargs: received.update(kwargs),
+        lambda accelerators, plots, **kwargs: received.update(
+            plots=plots, **kwargs
+        ),
     )
     config = load_config(
         _TOML, _KEYS | {"plots": "plots_minimal"}, override=_override(tmp_path)
     )
     _plot(config, {}, fault_scenarios=[])
-    assert received["plots"]["energy"] is True
+    assert received["plots"].energy is True
     assert received["fault_scenarios"] == []

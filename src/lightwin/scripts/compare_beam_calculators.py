@@ -101,7 +101,7 @@ def compare_beam_calculators(
     )
 
     kwargs = {"save_fig": True, "clean_fig": True}
-    _ = plot.factory(accelerators, configuration.plots.to_legacy(), **kwargs)
+    _ = plot.factory(accelerators, configuration.plots, **kwargs)
 
     for test in tests:
         msg = output_comparison(

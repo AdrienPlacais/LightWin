@@ -213,7 +213,7 @@ def _plot(
     if config.plots is None:
         logger.warning("No [plots] table configured: skipping plots.")
         return
-    plot.factory(accelerators, **config.to_legacy(), **kwargs)
+    plot.factory(accelerators, config.plots, **kwargs)
 
 
 def fix(fault_scenarios: Collection[FaultScenario] | None) -> None:
