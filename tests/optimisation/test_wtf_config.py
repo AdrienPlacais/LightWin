@@ -75,7 +75,7 @@ TABLES = {
 
 
 def _validate(table: dict[str, Any]) -> Any:
-    """Validate a table as ``process_config`` will."""
+    """Validate a table as ``load_config`` will."""
     return ADAPTER.validate_python(table)
 
 

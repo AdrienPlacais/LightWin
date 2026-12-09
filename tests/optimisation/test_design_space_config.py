@@ -24,7 +24,7 @@ ADAPTER = TypeAdapter(DesignSpaceConfig)
 
 
 def _validate(table: dict[str, Any], folder: Path) -> Any:
-    """Validate a table as ``process_config`` will."""
+    """Validate a table as ``load_config`` will."""
     return ADAPTER.validate_python(table, context={"toml_folder": folder})
 
 

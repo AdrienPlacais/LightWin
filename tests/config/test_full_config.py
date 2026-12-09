@@ -9,13 +9,8 @@ import numpy as np
 import pytest
 from pydantic import ValidationError
 
-from lightwin.config.config_manager import (
-    _load_toml,
-    _process_toml,
-    process_config,
-)
+from lightwin.config.config_manager import _load_toml, _process_toml
 from lightwin.config.full_config import Config, SimplestConfig
-from lightwin.config.full_specs import ConfSpec
 
 pytestmark = pytest.mark.smoke
 
@@ -44,7 +39,7 @@ def _tables(config_keys: dict[str, str]) -> dict[str, dict[str, Any]]:
 
 
 def _validate(config_keys: dict[str, str]) -> Config:
-    """Validate a selection of tables, as ``process_config`` will."""
+    """Validate a selection of tables, as ``load_config`` will."""
     return Config.model_validate(
         _tables(config_keys), context={"toml_folder": _FOLDER}
     )
@@ -150,28 +145,3 @@ def _assert_same(new: Any, old: Any, where: str) -> None:
             _assert_same(new[key], value, f"{where}.{key}")
     else:
         assert new == old, where
-
-
-def test_parity_with_legacy_process_config(tmp_path: Path) -> None:
-    """Check that the models give the same dictionaries as the old path."""
-    config_keys = _BASE | {
-        "wtf": "wtf_generic",
-        "design_space": "design_space_generic",
-        "plots": "plots_minimal",
-        "evaluators": "evaluators",
-    }
-    override = {"files": {"project_folder": tmp_path / "results"}}
-
-    legacy = _process_toml(
-        copy.deepcopy(_RAW),
-        config_keys,
-        warn_mismatch=False,
-        override=override,
-    )
-    assert ConfSpec(**config_keys).prepare(legacy, toml_folder=_FOLDER)
-
-    new = process_config(_TOML, config_keys, override=override)
-
-    assert set(new) == set(legacy)
-    for name, table in legacy.items():
-        _assert_same(new[name], table, name)

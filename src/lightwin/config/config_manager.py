@@ -8,12 +8,11 @@ import tomllib
 from importlib import resources
 from importlib.resources.abc import Traversable
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from lightwin.config.full_config import Config, SimplestConfig
 from lightwin.config.full_specs import ConfSpec
 from lightwin.core.files_config import set_up_files
-from lightwin.util.typing import ConfigKw
 
 
 class ConfigFileNotFoundError(FileNotFoundError):
@@ -72,49 +71,6 @@ def load_config(
 
     with resources.as_file(toml_path) as extracted_path:
         return _build(toml_fulldict, extracted_path, config_t)
-
-
-def process_config(
-    toml_path: Path | str | Traversable,
-    config_keys: dict[str, str],
-    warn_mismatch: bool = False,
-    override: dict[str, dict[str, Any]] | None = None,
-    config_t: type[SimplestConfig] = Config,
-) -> ConfigKw:
-    """Load and test the configuration file, return it as dictionaries.
-
-    Will be removed later.
-
-    Parameters
-    ----------
-    toml_path :
-        Path to the configuration file. It can be path to a real file or a
-        resource reference.
-    config_keys :
-        Associate the name of LightWin's group of parameters to the entry in
-        the configuration file.
-    warn_mismatch :
-        Raise a warning if a key in a ``override`` sub-dict is not found.
-    override :
-        To override entries in the ``TOML``.
-    config_t :
-        The specifications that the ``TOML`` must match to be accepted.
-
-    Returns
-    -------
-        A dictionary holding all the keyword arguments that will be passed to
-        LightWin objects, eg ``beam_calculator`` will be passed to |BC|.
-
-    Raises
-    ------
-    pydantic.ValidationError
-        If the configuration is invalid.
-
-    """
-    config = load_config(
-        toml_path, config_keys, warn_mismatch, override, config_t
-    )
-    return cast(ConfigKw, config.to_legacy())
 
 
 def _build[T: SimplestConfig](
@@ -196,7 +152,7 @@ def _process_toml(
     *,
     warn_mismatch: bool,
     override: dict[str, dict[str, Any]] | None,
-) -> ConfigKw:
+) -> dict[str, dict[str, Any]]:
     """Extract the dicts asked by user. Override some keys if requested.
 
     Parameters

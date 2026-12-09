@@ -14,7 +14,7 @@ from lightwin.ui.workflow_setup import set_up
 logger = logging.getLogger(__name__)
 from pathlib import Path
 
-from lightwin.config.config_manager import load_config
+from lightwin.config.config_manager import process_config
 from lightwin.optimisation.design_space.factory import get_design_space_factory
 
 
@@ -31,7 +31,7 @@ def generate_design_space_files(
         Keys of the configuration file.
 
     """
-    config = load_config(toml_filepath, toml_keys)
+    config = process_config(toml_filepath, toml_keys)
     if config.design_space["design_space_preset"] != "everything":
         logger.warning(
             "Modifying the design_space_preset entry to have all the possible "

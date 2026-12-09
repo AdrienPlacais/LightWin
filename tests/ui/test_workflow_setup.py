@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 
 from lightwin.beam_calculation.envelope_1d.envelope_1d import Envelope1D
-from lightwin.config.config_manager import load_config, process_config
+from lightwin.config.config_manager import load_config
 from lightwin.config.full_config import Config
 from lightwin.ui import workflow_setup
 from lightwin.ui.workflow_setup import _plot, set_up_solvers
@@ -41,15 +41,6 @@ def test_load_config_returns_the_model(config: Config) -> None:
     """Check that the models are given, not dictionaries."""
     assert isinstance(config, Config)
     assert config.beam.e_mev == 20.0
-
-
-def test_process_config_is_the_legacy_view_of_load_config(
-    tmp_path: Path,
-) -> None:
-    """Check that the bridge gives the dictionaries of the same models."""
-    legacy = process_config(_TOML, _KEYS, override=_override(tmp_path))
-    config = load_config(_TOML, _KEYS, override=_override(tmp_path))
-    assert set(legacy) == set(config.to_legacy())
 
 
 @pytest.mark.envelope1d

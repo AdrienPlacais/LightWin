@@ -88,7 +88,7 @@ def compare_beam_calculators(
         kwargs for the :func:`output_comparison`.
 
     """
-    configuration = con.load_config(toml_filepath, toml_keys)
+    configuration = con.process_config(toml_filepath, toml_keys)
     beam_calculators = set_up_solvers(
         configuration.files,
         configuration.beam,
