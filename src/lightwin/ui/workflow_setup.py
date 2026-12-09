@@ -144,7 +144,7 @@ def set_up_faults(
         objective_factory_class=objective_factory_class,
     )
 
-    return factory.create(**config.wtf.to_legacy())
+    return factory.create(config.wtf)
 
 
 def set_up(
