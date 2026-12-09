@@ -98,8 +98,28 @@ nitpick_ignore = [
     ("py:class", "lightwin.failures.set_of_cavity_settings.FieldMap"),
     ("py:obj", "lightwin.failures.set_of_cavity_settings.FieldMap"),
     ("py:class", "lightwin.core.list_of_elements.helper.ListOfElements"),
+    ("py:class", "ConfigDict"),
+    ("py:class", "PydanticUndefined"),
+    ("py:class", "annotated_types.Gt"),
+    ("py:class", "calculated"),
+    ("py:class", "file"),
+    ("py:class", "lightwin.optimisation.wtf_config.Failed"),
+    ("py:class", "lightwin.optimisation.wtf_config.FailedNested"),
 ]
-
+nitpick_ignore_regex = [
+    # BeforeValidator / Field metadata leaking into annotations
+    ("py:class", r"(func|gt|json_schema_input_type)=.*"),
+    # Private helpers shown as types in Annotated[...] reprs
+    (
+        "py:class",
+        (
+            r"lightwin\.[\w.]+\.(_in_toml_folder|_as_sigma|canonical_tool",
+            r"|tool_tag|strategy_tag|from_file_tag)",
+        ),
+    ),
+    # Config.wtf: unreadable repr of the discriminated union
+    ("py:obj", r"typing\.Annotated\[.*"),
+]
 # Link to other libraries
 # To verify that an URL will work, append "objects.inv" and check if the file
 # exists
@@ -111,6 +131,7 @@ intersphinx_mapping = {
     "matplotlib": ("https://matplotlib.org/stable/", None),
     "numpy": ("https://numpy.org/doc/stable/", None),
     "pandas": ("https://pandas.pydata.org/pandas-docs/version/2.2", None),
+    "pydantic": ("https://pydantic.dev/docs/validation/latest/", None),
     "python": ("https://docs.python.org/3", None),
     "pymoo": ("https://pymoo.org/", None),
     "scipy": ("https://docs.scipy.org/doc/scipy/", None),

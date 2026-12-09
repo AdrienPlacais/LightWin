@@ -28,8 +28,5 @@ Submodules
 
    lightwin.beam_calculation.base_config
    lightwin.beam_calculation.beam_calculator
-   lightwin.beam_calculation.beam_calculator_base_specs
    lightwin.beam_calculation.config
-   lightwin.beam_calculation.deprecated_specs
    lightwin.beam_calculation.factory
-   lightwin.beam_calculation.specs

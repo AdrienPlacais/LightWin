@@ -53,8 +53,8 @@ from lightwin.visualization.structure import plot_structure
 class SimulationOutputEvaluator(ABC):
     """A base class for all the possible types of tests.
 
-    Arguments:
-    ---------
+    Parameters
+    ----------
     value_getter :
         A function that takes the simulation output under study as argument,
         and returns the value to be studied.

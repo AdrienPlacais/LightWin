@@ -27,9 +27,7 @@ Submodules
    :maxdepth: 5
 
    lightwin.core.beam_config
-   lightwin.core.beam_specs
    lightwin.core.files_config
-   lightwin.core.files_specs
    lightwin.core.instruction
    lightwin.core.instructions_factory
    lightwin.core.particle

@@ -53,7 +53,7 @@ def process_config(
 
     Raises
     ------
-    pydantic.ValidationError
+    pydantic_core.ValidationError
         If the configuration is invalid.
 
     """

@@ -23,6 +23,4 @@ Submodules
    :maxdepth: 5
 
    lightwin.optimisation.design_space_config
-   lightwin.optimisation.design_space_specs
    lightwin.optimisation.wtf_config
-   lightwin.optimisation.wtf_specs
