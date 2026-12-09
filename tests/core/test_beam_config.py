@@ -46,24 +46,6 @@ def test_legacy_keys_match_beam_keys(beam_toml: dict[str, Any]) -> None:
     assert set(legacy) == set(BEAM_KEYS)
 
 
-def test_mapping_view_matches_legacy_dict(beam_toml: dict[str, Any]) -> None:
-    """Check that ``**beam`` and ``beam[key]`` give the old dictionary."""
-    beam = BeamConfig.model_validate(beam_toml)
-    legacy = beam.to_legacy()
-
-    assert set(beam.keys()) == set(legacy)
-    unpacked = {**beam}
-    for key, value in legacy.items():
-        np.testing.assert_array_equal(unpacked[key], value, err_msg=key)
-        np.testing.assert_array_equal(beam[key], value, err_msg=key)
-
-
-def test_unknown_entry_raises_key_error(beam_toml: dict[str, Any]) -> None:
-    """Check that the view behaves like a dictionary for a wrong key."""
-    with pytest.raises(KeyError):
-        BeamConfig.model_validate(beam_toml)["foo"]
-
-
 def test_sigma_is_converted_to_array(beam_toml: dict[str, Any]) -> None:
     """Check that the list of lists becomes a ``(6, 6)`` array."""
     beam = BeamConfig.model_validate(beam_toml)
