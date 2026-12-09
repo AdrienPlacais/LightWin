@@ -28,6 +28,7 @@ from lightwin.beam_calculation.simulation_output.simulation_output import (
     SimulationOutput,
 )
 from lightwin.core.accelerator.accelerator import Accelerator
+from lightwin.core.beam_config import BeamConfig
 from lightwin.core.elements.field_maps.cavity_settings_factory import (
     CavitySettingsFactory,
 )
@@ -40,7 +41,6 @@ from lightwin.util.typing import (
     REFERENCE_PHASE_POLICY_T,
     REFERENCE_PHASES,
     REFERENCE_PHASES_T,
-    BeamKwargs,
 )
 
 
@@ -62,7 +62,7 @@ class BeamCalculator(ABC):
         self,
         reference_phase_policy: REFERENCE_PHASE_POLICY_T,
         default_field_map_folder: Path | str,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         export_phase: EXPORT_PHASES_T,
         flag_cython: bool = False,
         **kwargs,

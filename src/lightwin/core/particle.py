@@ -18,13 +18,14 @@ import numpy as np
 from numpy.typing import NDArray
 
 import lightwin.physics.converters as convert
+from lightwin.core.beam_config import BeamConfig
 from lightwin.tracewin_utils.interface import particle_initial_state_to_command
 from lightwin.util.helper import (
     range_vals_object,
     recursive_getter,
     recursive_items,
 )
-from lightwin.util.typing import GETTABLE_PARTICLE_T, BeamKwargs
+from lightwin.util.typing import BEAM_KEYS, GETTABLE_PARTICLE_T
 
 
 @dataclass
@@ -69,7 +70,7 @@ class ParticleFullTrajectory:
     w_kin: NDArray | list
     phi_abs: NDArray | list
     synchronous: bool
-    beam: BeamKwargs
+    beam: BeamConfig
 
     def __post_init__(self) -> None:
         """Ensure that LightWin has everything it needs, with proper format."""
@@ -100,7 +101,7 @@ class ParticleFullTrajectory:
 
     def has(self, key: str) -> bool:
         """Tell if the required attribute is in this class or its subfields."""
-        return key in recursive_items(vars(self))
+        return key in BEAM_KEYS or key in recursive_items(vars(self))
 
     def get(
         self,
@@ -134,11 +135,12 @@ class ParticleFullTrajectory:
         results = []
 
         for key in keys:
-            value = (
-                recursive_getter(key, vars(self), **kwargs)
-                if self.has(key)
-                else None
-            )
+            if key in BEAM_KEYS:
+                value = getattr(self.beam, key)
+            elif self.has(key):
+                value = recursive_getter(key, vars(self), **kwargs)
+            else:
+                value = None
 
             if value is None and none_to_nan:
                 value = np.nan
@@ -154,26 +156,3 @@ class ParticleFullTrajectory:
             results.append(value)
 
         return results[0] if len(results) == 1 else tuple(results)
-
-
-# def create_rand_particles(e_0_mev):
-#     """Create two random particles."""
-#     delta_z = 1e-4
-#     delta_E = 1e-4
-
-#     rand_1 = Particle(-1.42801442802603928417e-04,
-#                       1.66094219207764304258e+01,)
-#     rand_2 = Particle(2.21221539793564048182e-03,
-#                       1.65923664093018210508e+01,)
-
-#     # rand_1 = Particle(
-#     #     random.uniform(0., delta_z * .5),
-#     #     random.uniform(e_0_mev,  e_0_mev + delta_E * .5),
-#     #     omega0_bunch)
-
-#     # rand_2 = Particle(
-#     #     random.uniform(-delta_z * .5, 0.),
-#     #     random.uniform(e_0_mev - delta_E * .5, e_0_mev),
-#     #     omega0_bunch)
-
-#     return rand_1, rand_2

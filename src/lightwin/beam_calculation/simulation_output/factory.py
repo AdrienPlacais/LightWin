@@ -10,8 +10,9 @@ from abc import ABC, ABCMeta, abstractmethod
 from lightwin.beam_calculation.simulation_output.simulation_output import (
     SimulationOutput,
 )
+from lightwin.core.beam_config import BeamConfig
 from lightwin.core.list_of_elements.list_of_elements import ListOfElements
-from lightwin.util.typing import BeamKwargs, CavParams
+from lightwin.util.typing import CavParams
 
 
 class SimulationOutputFactory(ABC):
@@ -23,7 +24,7 @@ class SimulationOutputFactory(ABC):
         self,
         is_multipart: bool,
         beam_calculator_id: str,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
     ) -> None:
         """Create the object.
 

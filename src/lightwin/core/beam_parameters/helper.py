@@ -12,8 +12,9 @@ from typing import Literal, overload
 import numpy as np
 from numpy.typing import NDArray
 
+from lightwin.core.beam_config import BeamConfig
 from lightwin.physics import converters
-from lightwin.util.typing import PHASE_SPACE_T, PHASE_SPACES, BeamKwargs
+from lightwin.util.typing import PHASE_SPACE_T, PHASE_SPACES
 
 
 # =============================================================================
@@ -105,7 +106,7 @@ def eps_from_sigma(
     sigma: NDArray,
     gamma_kin: NDArray,
     beta_kin: NDArray,
-    beam_kwargs: BeamKwargs,
+    beam_kwargs: BeamConfig,
 ) -> tuple[NDArray, NDArray]: ...
 
 
@@ -115,7 +116,7 @@ def eps_from_sigma(
     sigma: NDArray,
     gamma_kin: float,
     beta_kin: float,
-    beam_kwargs: BeamKwargs,
+    beam_kwargs: BeamConfig,
 ) -> tuple[float, float]: ...
 
 
@@ -124,7 +125,7 @@ def eps_from_sigma(
     sigma: NDArray,
     gamma_kin: NDArray | float,
     beta_kin: NDArray | float,
-    beam_kwargs: BeamKwargs,
+    beam_kwargs: BeamConfig,
 ) -> tuple[NDArray | float, NDArray | float]:
     r"""Compute emittance from :math:`\sigma` beam matrix.
 

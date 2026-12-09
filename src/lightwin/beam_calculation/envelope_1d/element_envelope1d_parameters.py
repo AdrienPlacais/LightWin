@@ -26,6 +26,7 @@ from lightwin.beam_calculation.envelope_1d.util import ENVELOPE1D_METHODS_T
 from lightwin.beam_calculation.parameters.element_parameters import (
     ElementBeamCalculatorParameters,
 )
+from lightwin.core.beam_config import BeamConfig
 from lightwin.core.elements.bend import Bend
 from lightwin.core.elements.element import Element
 from lightwin.core.elements.field_maps.cavity_settings import CavitySettings
@@ -41,7 +42,6 @@ from lightwin.physics.synchronous_phases import (
     PHI_S_MODELS,
     SYNCHRONOUS_PHASE_FUNCTIONS,
 )
-from lightwin.util.typing import BeamKwargs
 
 
 class ElementEnvelope1DParameters(ElementBeamCalculatorParameters):
@@ -56,7 +56,7 @@ class ElementEnvelope1DParameters(ElementBeamCalculatorParameters):
         self,
         length_m: float,
         n_steps: int,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         transf_mat_function: Callable | None = None,
         **kwargs: str | int,
     ) -> None:
@@ -173,7 +173,7 @@ class DriftEnvelope1DParameters(ElementEnvelope1DParameters):
     def __init__(
         self,
         elt: Element,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         n_steps: int = 1,
         **kwargs: str | int,
     ) -> None:
@@ -209,7 +209,7 @@ class FieldMapEnvelope1DParameters(ElementEnvelope1DParameters):
         method: ENVELOPE1D_METHODS_T,
         n_steps_per_cell: int,
         solver_id: str,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         phi_s_model: PHI_S_MODELS = "historical",
         **kwargs: str | int,
     ) -> None:
@@ -394,7 +394,7 @@ class SuperposedFieldMapEnvelope1DParameters(ElementEnvelope1DParameters):
         method: Literal["RK4"],
         n_steps_per_cell: int,
         solver_id: str,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         phi_s_model: PHI_S_MODELS = "historical",
         **kwargs: str | int,
     ) -> None:
@@ -509,7 +509,7 @@ class BendEnvelope1DParameters(ElementEnvelope1DParameters):
     def __init__(
         self,
         elt: Bend,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         n_steps: int = 1,
         **kwargs: str | int,
     ) -> None:
@@ -601,7 +601,7 @@ class DummyEnvelope1DParameters(ElementEnvelope1DParameters):
     def __init__(
         self,
         elt: Element,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         n_steps: int = 1,
         **kwargs: str | int,
     ) -> None:

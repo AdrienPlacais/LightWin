@@ -39,6 +39,7 @@ from numpy.typing import NDArray
 from lightwin.beam_calculation.simulation_output.simulation_output import (
     SimulationOutput,
 )
+from lightwin.core.beam_config import BeamConfig
 from lightwin.core.beam_parameters.factory import InitialBeamParametersFactory
 from lightwin.core.elements.element import Element
 from lightwin.core.elements.field_maps.field_map import FieldMap
@@ -55,7 +56,7 @@ from lightwin.tracewin_utils.dat_files import (
     export_dat_filecontent,
 )
 from lightwin.tracewin_utils.line import DatLine
-from lightwin.util.typing import REFERENCE_PHASES_T, BeamKwargs
+from lightwin.util.typing import REFERENCE_PHASES_T
 
 
 class ListOfElementsFactory:
@@ -67,7 +68,7 @@ class ListOfElementsFactory:
         is_multipart: bool,
         default_field_map_folder: Path,
         load_fields: bool,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         field_maps_in_3d: bool = False,
         load_cython_field_maps: bool = False,
         elements_to_dump: ABCMeta | tuple[ABCMeta, ...] = (),

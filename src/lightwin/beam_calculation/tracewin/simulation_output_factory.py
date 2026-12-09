@@ -28,10 +28,11 @@ from lightwin.beam_calculation.tracewin.transfer_matrix_factory import (
     TransferMatrixFactoryTraceWin,
 )
 from lightwin.constants import c
+from lightwin.core.beam_config import BeamConfig
 from lightwin.core.list_of_elements.list_of_elements import ListOfElements
 from lightwin.core.particle import ParticleFullTrajectory, ParticleInitialState
 from lightwin.failures.set_of_cavity_settings import SetOfCavitySettings
-from lightwin.util.typing import BeamKwargs, CavParams
+from lightwin.util.typing import CavParams
 
 
 # =============================================================================
@@ -320,7 +321,7 @@ class SimulationOutputFactoryTraceWin(SimulationOutputFactory):
         self,
         is_multipart: bool,
         beam_calculator_id: str,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         filename: Path,
         beam_calc_parameters_factory: ElementTraceWinParametersFactory,
     ) -> None:

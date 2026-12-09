@@ -94,7 +94,7 @@ class BeamCalculatorsFactory:
         if hasattr(self, "_initialized"):
             return
 
-        self._beam_kwargs = beam.to_legacy()
+        self._beam_kwargs = beam
         self._initialized = True
 
         self._original_dat_dir: Path = files.dat_file.parent

@@ -28,6 +28,7 @@ from lightwin.beam_calculation.envelope_1d.element_envelope1d_parameters import 
 from lightwin.beam_calculation.envelope_3d import (
     transfer_matrices_p as transfer_matrices,
 )
+from lightwin.core.beam_config import BeamConfig
 from lightwin.core.elements.bend import Bend
 from lightwin.core.elements.drift import Drift
 from lightwin.core.elements.field_maps.cavity_settings import CavitySettings
@@ -38,7 +39,6 @@ from lightwin.physics.synchronous_phases import (
     PHI_S_MODELS,
     SYNCHRONOUS_PHASE_FUNCTIONS,
 )
-from lightwin.util.typing import BeamKwargs
 
 
 class ElementEnvelope3DParameters(ElementEnvelope1DParameters):
@@ -52,7 +52,7 @@ class ElementEnvelope3DParameters(ElementEnvelope1DParameters):
         self,
         length_m: float,
         n_steps: int,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         transf_mat_function: Callable | None = None,
         **kwargs,
     ) -> None:
@@ -144,7 +144,7 @@ class DriftEnvelope3DParameters(ElementEnvelope3DParameters):
     def __init__(
         self,
         elt: Drift | FieldMap,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         n_steps: int = 1,
         **kwargs: str,
     ) -> None:
@@ -172,7 +172,7 @@ class QuadEnvelope3DParameters(ElementEnvelope3DParameters):
     def __init__(
         self,
         elt: Quad,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         n_steps: int = 1,
         **kwargs: str,
     ) -> None:
@@ -203,7 +203,7 @@ class SolenoidEnvelope3DParameters(ElementEnvelope3DParameters):
     def __init__(
         self,
         elt: Solenoid,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         n_steps: int = 1,
         **kwargs: str,
     ) -> None:
@@ -225,7 +225,7 @@ class FieldMapEnvelope3DParameters(ElementEnvelope3DParameters):
         method: str,
         n_steps_per_cell: int,
         solver_id: str,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         phi_s_model: PHI_S_MODELS = "historical",
         **kwargs: str,
     ) -> None:
@@ -414,7 +414,7 @@ class BendEnvelope3DParameters(ElementEnvelope3DParameters):
     def __init__(
         self,
         elt: Bend,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         n_steps: int = 1,
         **kwargs: str,
     ) -> None:

@@ -27,6 +27,7 @@ from lightwin.beam_calculation.tracewin.simulation_output_factory import (
     SimulationOutputFactoryTraceWin,
 )
 from lightwin.core.accelerator.accelerator import Accelerator
+from lightwin.core.beam_config import BeamConfig
 from lightwin.core.elements.field_maps.field_map import FieldMap
 from lightwin.core.list_of_elements.factory import ListOfElementsFactory
 from lightwin.core.list_of_elements.list_of_elements import ListOfElements
@@ -40,7 +41,6 @@ from lightwin.util.typing import (
     EXPORT_PHASES_T,
     OPTIMIZATION_STATUS,
     REFERENCE_PHASE_POLICY_T,
-    BeamKwargs,
 )
 
 
@@ -55,7 +55,7 @@ class TraceWin(BeamCalculator):
         self,
         reference_phase_policy: REFERENCE_PHASE_POLICY_T,
         default_field_map_folder: Path | str,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         export_phase: EXPORT_PHASES_T,
         executable: Path,
         ini_path: Path,

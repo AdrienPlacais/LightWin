@@ -16,6 +16,7 @@ from lightwin.beam_calculation.envelope_3d.util import ENVELOPE3D_METHODS_T
 from lightwin.beam_calculation.parameters.factory import (
     ElementBeamCalculatorParametersFactory,
 )
+from lightwin.core.beam_config import BeamConfig
 from lightwin.core.elements.bend import Bend
 from lightwin.core.elements.diagnostic import Diagnostic
 from lightwin.core.elements.drift import Drift
@@ -26,7 +27,6 @@ from lightwin.core.elements.field_maps.field_map_7700 import FieldMap7700
 from lightwin.core.elements.quad import Quad
 from lightwin.core.elements.solenoid import Solenoid
 from lightwin.physics.synchronous_phases import PHI_S_MODELS
-from lightwin.util.typing import BeamKwargs
 
 #: Implemented elements; a non-implemented element will be replaced by a Drift.
 #: A warning will be raised.
@@ -50,7 +50,7 @@ class ElementEnvelope3DParametersFactory(
         method: ENVELOPE3D_METHODS_T,
         n_steps_per_cell: int,
         solver_id: str,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         phi_s_definition: PHI_S_MODELS = "historical",
     ) -> None:
         """Prepare import of proper functions."""

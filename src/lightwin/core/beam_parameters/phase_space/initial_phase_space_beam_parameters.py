@@ -13,10 +13,11 @@ from typing import Self
 import numpy as np
 from numpy.typing import NDArray
 
+from lightwin.core.beam_config import BeamConfig
 from lightwin.core.beam_parameters.phase_space.i_phase_space_beam_parameters import (
     IPhaseSpaceBeamParameters,
 )
-from lightwin.util.typing import PHASE_SPACE_T, BeamKwargs
+from lightwin.util.typing import PHASE_SPACE_T
 
 
 @dataclass
@@ -47,7 +48,7 @@ class InitialPhaseSpaceBeamParameters(IPhaseSpaceBeamParameters):
         sigma: NDArray,
         gamma_kin: float,
         beta_kin: float,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         **kwargs: NDArray,  # tm_cumul
     ) -> Self:
         """Compute Twiss, eps, envelopes just from sigma matrix."""
@@ -67,7 +68,7 @@ class InitialPhaseSpaceBeamParameters(IPhaseSpaceBeamParameters):
         phase_space_name: PHASE_SPACE_T,
         gamma_kin: float,
         beta_kin: float,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         **kwargs: NDArray,  # sigma, tm_cumul
     ) -> Self:
         """Fully initialize from another phase space."""

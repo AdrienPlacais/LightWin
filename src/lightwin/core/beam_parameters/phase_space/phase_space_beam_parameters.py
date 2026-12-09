@@ -13,6 +13,7 @@ from typing import Self
 import numpy as np
 from numpy.typing import NDArray
 
+from lightwin.core.beam_config import BeamConfig
 from lightwin.core.beam_parameters.helper import (
     mismatch_from_arrays,
     resample_twiss_on_fix,
@@ -21,7 +22,6 @@ from lightwin.core.beam_parameters.helper import (
 from lightwin.core.beam_parameters.phase_space.i_phase_space_beam_parameters import (
     IPhaseSpaceBeamParameters,
 )
-from lightwin.util.typing import BeamKwargs
 
 
 @dataclass
@@ -47,7 +47,7 @@ class PhaseSpaceBeamParameters(IPhaseSpaceBeamParameters):
         tm_cumul: NDArray[np.float64],
         gamma_kin: NDArray[np.float64],
         beta_kin: NDArray[np.float64],
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
     ) -> Self:
         r"""Compute :math:`\sigma` matrix, and everything from it."""
         sigma = sigma_from_transfer_matrices(sigma_in, tm_cumul)
@@ -68,7 +68,7 @@ class PhaseSpaceBeamParameters(IPhaseSpaceBeamParameters):
         sigma: NDArray[np.float64],
         gamma_kin: NDArray[np.float64],
         beta_kin: NDArray[np.float64],
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         **kwargs: NDArray[np.float64],  # tm_cumul
     ) -> Self:
         """Compute Twiss, eps, envelopes just from sigma matrix."""
@@ -88,7 +88,7 @@ class PhaseSpaceBeamParameters(IPhaseSpaceBeamParameters):
         phase_space_name: str,
         gamma_kin: NDArray[np.float64],
         beta_kin: NDArray[np.float64],
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         **kwargs: NDArray[np.float64],  # sigma, tm_cumul
     ) -> Self:
         """Fully initialize from another phase space."""

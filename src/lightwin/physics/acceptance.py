@@ -13,9 +13,9 @@ from math import cos, pi, sin, sqrt
 import numpy as np
 
 from lightwin.constants import c
+from lightwin.core.beam_config import BeamConfig
 from lightwin.physics.converters import energy
 from lightwin.util.solvers import solve_scalar_equation_brent
-from lightwin.util.typing import BeamKwargs
 
 
 def compute_acceptances(
@@ -24,7 +24,7 @@ def compute_acceptances(
     w_kin: float | None,
     v_cav_mv: float,
     length_m: float,
-    beam_kwargs: BeamKwargs,
+    beam_kwargs: BeamConfig,
 ) -> tuple[float, float]:
     r"""Compute acceptances in phase and energy.
 

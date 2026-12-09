@@ -19,13 +19,10 @@ from lightwin.beam_calculation.cy_envelope_1d.util import (
     CY_ENVELOPE1D_METHODS_T,
 )
 from lightwin.beam_calculation.envelope_1d.envelope_1d import Envelope1D
+from lightwin.core.beam_config import BeamConfig
 from lightwin.core.list_of_elements.factory import ListOfElementsFactory
 from lightwin.physics.synchronous_phases import PHI_S_MODELS
-from lightwin.util.typing import (
-    EXPORT_PHASES_T,
-    REFERENCE_PHASE_POLICY_T,
-    BeamKwargs,
-)
+from lightwin.util.typing import EXPORT_PHASES_T, REFERENCE_PHASE_POLICY_T
 
 
 class CyEnvelope1D(Envelope1D):
@@ -38,7 +35,7 @@ class CyEnvelope1D(Envelope1D):
         *,
         reference_phase_policy: REFERENCE_PHASE_POLICY_T,
         default_field_map_folder: Path | str,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         export_phase: EXPORT_PHASES_T,
         phi_s_definition: PHI_S_MODELS = "historical",
         n_steps_per_cell: int,

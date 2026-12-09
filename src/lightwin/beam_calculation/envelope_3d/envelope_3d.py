@@ -24,6 +24,7 @@ from lightwin.beam_calculation.simulation_output.simulation_output import (
     SimulationOutput,
 )
 from lightwin.core.accelerator.accelerator import Accelerator
+from lightwin.core.beam_config import BeamConfig
 from lightwin.core.elements.field_maps.cavity_settings import CavitySettings
 from lightwin.core.list_of_elements.factory import ListOfElementsFactory
 from lightwin.core.list_of_elements.list_of_elements import ListOfElements
@@ -36,7 +37,6 @@ from lightwin.util.typing import (
     EXPORT_PHASES_T,
     OPTIMIZATION_STATUS,
     REFERENCE_PHASE_POLICY_T,
-    BeamKwargs,
 )
 
 
@@ -65,7 +65,7 @@ class Envelope3D(BeamCalculator):
         *,
         reference_phase_policy: REFERENCE_PHASE_POLICY_T,
         default_field_map_folder: Path | str,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         export_phase: EXPORT_PHASES_T,
         phi_s_definition: PHI_S_MODELS = "historical",
         n_steps_per_cell: int,

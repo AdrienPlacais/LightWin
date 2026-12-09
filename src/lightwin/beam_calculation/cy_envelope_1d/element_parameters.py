@@ -21,9 +21,9 @@ from lightwin.beam_calculation.envelope_1d.element_envelope1d_parameters import 
     FieldMapEnvelope1DParameters,
     SuperposedFieldMapEnvelope1DParameters,
 )
+from lightwin.core.beam_config import BeamConfig
 from lightwin.core.elements.field_maps.field_map import FieldMap
 from lightwin.physics.synchronous_phases import PHI_S_MODELS
-from lightwin.util.typing import BeamKwargs
 
 try:
     from lightwin.beam_calculation.cy_envelope_1d import transfer_matrices  # type: ignore
@@ -44,7 +44,7 @@ class ElementCyEnvelope1DParameters(ElementEnvelope1DParameters):
         self,
         length_m: float,
         n_steps: int,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         transf_mat_function: Callable | None = None,
         **kwargs: str | int,
     ) -> None:
@@ -107,7 +107,7 @@ class FieldMapCyEnvelope1DParameters(
         method: CY_ENVELOPE1D_METHODS_T,
         n_steps_per_cell: int,
         solver_id: str,
-        beam_kwargs: BeamKwargs,
+        beam_kwargs: BeamConfig,
         phi_s_model: PHI_S_MODELS = "historical",
         **kwargs: str | int,
     ) -> None:

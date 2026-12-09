@@ -77,6 +77,25 @@ class BeamConfig(Table):
             )
         return self
 
+    def keys(self) -> list[str]:
+        """Give the names of the entries, for ``**beam``.
+
+        Temporary mapping view for the code that is not ported yet.
+
+        """
+        cls = type(self)
+        return [*cls.model_fields, *cls.model_computed_fields]
+
+    def __getitem__(self, key: str) -> Any:
+        """Give an entry by name. Temporary, see :meth:`keys`."""
+        cls = type(self)
+        if (
+            key not in cls.model_fields
+            and key not in cls.model_computed_fields
+        ):
+            raise KeyError(key)
+        return getattr(self, key)
+
     @computed_field
     @property
     def inv_e_rest_mev(self) -> float:

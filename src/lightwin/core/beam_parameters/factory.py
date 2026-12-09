@@ -13,6 +13,7 @@ from numpy.typing import NDArray
 from lightwin.beam_calculation.simulation_output.simulation_output import (
     SimulationOutput,
 )
+from lightwin.core.beam_config import BeamConfig
 from lightwin.core.beam_parameters.beam_parameters import BeamParameters
 from lightwin.core.beam_parameters.initial_beam_parameters import (
     InitialBeamParameters,
@@ -25,7 +26,7 @@ from lightwin.core.beam_parameters.phase_space.phase_space_beam_parameters impor
 )
 from lightwin.core.elements.element import Element
 from lightwin.physics import converters
-from lightwin.util.typing import PHASE_SPACE_T, BeamKwargs
+from lightwin.util.typing import PHASE_SPACE_T
 
 
 # Subclassed for every BeamCalculator
@@ -37,7 +38,7 @@ class BeamParametersFactory(ABC):
     """
 
     def __init__(
-        self, is_3d: bool, is_multipart: bool, beam_kwargs: BeamKwargs
+        self, is_3d: bool, is_multipart: bool, beam_kwargs: BeamConfig
     ) -> None:
         """Initialize the class."""
         self.phase_spaces = self._determine_phase_spaces(is_3d, is_multipart)
@@ -253,7 +254,7 @@ class InitialBeamParametersFactory(ABC):
     """
 
     def __init__(
-        self, is_3d: bool, is_multipart: bool, beam_kwargs: BeamKwargs
+        self, is_3d: bool, is_multipart: bool, beam_kwargs: BeamConfig
     ) -> None:
         """Create factory and list of phase spaces to generate.
 
