@@ -106,7 +106,7 @@ class ListOfElementsFactory:
             Explicit list of |E| that can be safely ignored.
 
         """
-        freq_bunch_mhz = beam_kwargs["f_bunch_mhz"]
+        freq_bunch_mhz = beam_kwargs.f_bunch_mhz
         assert isinstance(freq_bunch_mhz, float)
 
         self.initial_beam_factory = InitialBeamParametersFactory(

@@ -190,7 +190,7 @@ class DriftEnvelope1DParameters(ElementEnvelope1DParameters):
         """Set keyword arguments for the transfer matrix function."""
         return {
             "delta_s": self.d_z,
-            "omega_0_bunch": self._beam_kwargs["omega_0_bunch"],
+            "omega_0_bunch": self._beam_kwargs.omega_0_bunch,
             "n_steps": self.n_steps,
         }
 
@@ -238,9 +238,9 @@ class FieldMapEnvelope1DParameters(ElementEnvelope1DParameters):
             self.compute_cavity_parameters,
         )
         self._delta_gamma_norm = (
-            self._beam_kwargs["q_adim"]
+            self._beam_kwargs.q_adim
             * self.d_z
-            * self._beam_kwargs["inv_e_rest_mev"]
+            * self._beam_kwargs.inv_e_rest_mev
         )
 
     def transfer_matrix_kw(
@@ -373,7 +373,7 @@ class FieldMapEnvelope1DParameters(ElementEnvelope1DParameters):
         """Give the element parameters necessary to compute transfer matrix."""
         return {
             "delta_s": self.d_z,
-            "omega_0_bunch": self._beam_kwargs["omega_0_bunch"],
+            "omega_0_bunch": self._beam_kwargs.omega_0_bunch,
             "n_steps": self.n_steps,
         }
 
@@ -591,7 +591,7 @@ class BendEnvelope1DParameters(ElementEnvelope1DParameters):
             "factor_1": self.factor_1,
             "factor_2": self.factor_2,
             "factor_3": self.factor_3,
-            "omega_0_bunch": self._beam_kwargs["omega_0_bunch"],
+            "omega_0_bunch": self._beam_kwargs.omega_0_bunch,
         }
 
 
@@ -618,6 +618,6 @@ class DummyEnvelope1DParameters(ElementEnvelope1DParameters):
         """Set keyword arguments for the transfer matrix function."""
         return {
             "delta_s": self.d_z,
-            "omega_0_bunch": self._beam_kwargs["omega_0_bunch"],
+            "omega_0_bunch": self._beam_kwargs.omega_0_bunch,
             "n_steps": self.n_steps,
         }
