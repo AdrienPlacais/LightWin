@@ -107,7 +107,7 @@ class ElementEnvelope1DParameters(ElementBeamCalculatorParameters):
         **kwargs,
     ) -> dict:
         """Calculate beam propagation in the |E|."""
-        gamma_in = convert.energy(w_kin, "kin to gamma", **self._beam_kwargs)
+        gamma_in = convert.energy(w_kin, "kin to gamma", self._beam_kwargs)
         tm_kwargs = self.transfer_matrix_kw(
             w_kin=w_kin,
             phi_0_rel=phi_0_rel,
@@ -130,7 +130,7 @@ class ElementEnvelope1DParameters(ElementBeamCalculatorParameters):
         if integrated_field is not None:
             raise ValueError("Expected None integrated field.")
         w_kin = convert.energy(
-            gamma_phi[:, 0], "gamma to kin", **self._beam_kwargs
+            gamma_phi[:, 0], "gamma to kin", self._beam_kwargs
         )
         results = {
             "r_zz": r_zz,
@@ -329,7 +329,7 @@ class FieldMapEnvelope1DParameters(ElementEnvelope1DParameters):
         if integrated_field is None:
             raise ValueError("Expected non-None integrated field.")
         w_kin = convert.energy(
-            gamma_phi[:, 0], "gamma to kin", **self._beam_kwargs
+            gamma_phi[:, 0], "gamma to kin", self._beam_kwargs
         )
         gamma_phi[:, 1] = self._rf_to_bunch(gamma_phi[:, 1])
         cav_params = self.compute_cavity_parameters(integrated_field)
@@ -357,7 +357,7 @@ class FieldMapEnvelope1DParameters(ElementEnvelope1DParameters):
         """Convert the results given by the transf_mat function to a dict."""
         assert integrated_field is None
         w_kin = convert.energy(
-            gamma_phi[:, 0], "gamma to kin", **self._beam_kwargs
+            gamma_phi[:, 0], "gamma to kin", self._beam_kwargs
         )
         cav_params = self.compute_cavity_parameters(np.nan)
         results = {
@@ -478,7 +478,7 @@ class SuperposedFieldMapEnvelope1DParameters(ElementEnvelope1DParameters):
         """
         assert integrated_field is not None
         w_kin = convert.energy(
-            gamma_phi[:, 0], "gamma to kin", **self._beam_kwargs
+            gamma_phi[:, 0], "gamma to kin", self._beam_kwargs
         )
         gamma_phi[:, 1] = self._rf_to_bunch(gamma_phi[:, 1])
         cav_params = self.compute_cavity_parameters(integrated_field)

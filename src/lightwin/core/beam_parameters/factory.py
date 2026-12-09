@@ -71,7 +71,7 @@ class BeamParametersFactory(ABC):
         )
 
         beta_kin = converters.energy(
-            gamma_kin, "gamma to beta", **self._beam_kwargs
+            gamma_kin, "gamma to beta", self._beam_kwargs
         )
         assert isinstance(beta_kin, np.ndarray)
         return z_abs, gamma_kin, beta_kin
@@ -296,11 +296,9 @@ class InitialBeamParametersFactory(ABC):
             Beam parameters at the start of the linac.
 
         """
-        gamma_kin = converters.energy(
-            w_kin, "kin to gamma", **self._beam_kwargs
-        )
+        gamma_kin = converters.energy(w_kin, "kin to gamma", self._beam_kwargs)
         beta_kin = converters.energy(
-            gamma_kin, "gamma to beta", **self._beam_kwargs
+            gamma_kin, "gamma to beta", self._beam_kwargs
         )
         assert isinstance(gamma_kin, float)
         assert isinstance(beta_kin, float)

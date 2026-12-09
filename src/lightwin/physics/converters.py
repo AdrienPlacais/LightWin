@@ -10,16 +10,14 @@ import numpy as np
 from numpy.typing import NDArray
 
 from lightwin.constants import c
+from lightwin.core.beam_config import BeamConfig
 
 
 def position(
-    pos_in: float | NDArray,
-    beta: float | NDArray,
-    key: str,
-    omega_0_bunch: float,
-    **beam_kwargs,
+    pos_in: float | NDArray, beta: float | NDArray, key: str, beam: BeamConfig
 ) -> float | NDArray:
     """Phase/position converters."""
+    omega_0_bunch = beam.omega_0_bunch
     conversion_functions = {
         "z to phi": lambda pos, bet: -omega_0_bunch * pos / (bet * c),
         "phi to z": lambda pos, bet: -pos * bet * c / omega_0_bunch,
@@ -28,52 +26,41 @@ def position(
 
 
 def energy(
-    energy_in: float | NDArray,
-    key: str,
-    q_over_m: float,
-    m_over_q: float,
-    e_rest_mev: float,
-    **beam_kwargs,
+    energy_in: float | NDArray, key: str, beam: BeamConfig
 ) -> float | NDArray:
-    """Convert energy or Lorentz factor into another related quantity.
-
-    .. todo::
-       ``q_over_m`` and ``m_over_q`` should not be mandatory arguments if they
-       are not always used.
-
-    """
+    """Convert energy or Lorentz factor into another related quantity."""
     conversion_functions = {
-        "v to kin": lambda x: 0.5 * m_over_q * x**2 * 1e-6,
-        "kin to v": lambda x: np.sqrt(2e6 * q_over_m * x),
-        "kin to gamma": lambda x: 1.0 + x / e_rest_mev,
-        "gamma to kin": lambda x: e_rest_mev * (x - 1.0),
+        "v to kin": lambda x: 0.5 * beam.m_over_q * x**2 * 1e-6,
+        "kin to v": lambda x: np.sqrt(2e6 * beam.q_over_m * x),
+        "kin to gamma": lambda x: 1.0 + x / beam.e_rest_mev,
+        "gamma to kin": lambda x: beam.e_rest_mev * (x - 1.0),
         "beta to gamma": lambda x: 1.0 / np.sqrt(1.0 - x**2),
         "gamma to beta": lambda x: np.sqrt(1.0 - x**-2),
         "kin to beta": lambda x: np.sqrt(
-            1.0 - (e_rest_mev / (x + e_rest_mev)) ** 2
+            1.0 - (beam.e_rest_mev / (x + beam.e_rest_mev)) ** 2
         ),
         "beta to kin": lambda _: None,
-        "kin to p": lambda x: np.sqrt((x + e_rest_mev) ** 2 - e_rest_mev**2),
-        "p to kin": lambda x: np.sqrt(x**2 + e_rest_mev**2) - e_rest_mev,
-        "gamma to p": lambda x: x * np.sqrt(1.0 - x**-2) * e_rest_mev,
-        "beta to p": lambda x: x / np.sqrt(1.0 - x**2) * e_rest_mev,
+        "kin to p": lambda x: np.sqrt(
+            (x + beam.e_rest_mev) ** 2 - beam.e_rest_mev**2
+        ),
+        "p to kin": lambda x: (
+            np.sqrt(x**2 + beam.e_rest_mev**2) - beam.e_rest_mev
+        ),
+        "gamma to p": lambda x: x * np.sqrt(1.0 - x**-2) * beam.e_rest_mev,
+        "beta to p": lambda x: x / np.sqrt(1.0 - x**2) * beam.e_rest_mev,
     }
     energy_out = conversion_functions[key](energy_in)
     return energy_out
 
 
 def longitudinal(
-    long_in: float | NDArray,
-    ene: float | NDArray,
-    key: str,
-    e_rest_mev: float,
-    **beam_kwargs,
+    long_in: float | NDArray, ene: float | NDArray, key: str, beam: BeamConfig
 ) -> float | NDArray:
     """Convert energies between longitudinal phase spaces."""
     conversion_functions = {
         "zprime gamma to zdelta": lambda zp, gam: zp * gam**-2 * 1e-1,
         "zprime kin to zdelta": lambda zp, kin: (
-            zp * (1.0 + kin / e_rest_mev) ** -2 * 1e-1
+            zp * (1.0 + kin / beam.e_rest_mev) ** -2 * 1e-1
         ),
     }
     return conversion_functions[key](long_in, ene)
@@ -85,12 +72,10 @@ def emittance(
     key: str,
     gamma_kin: float | NDArray,
     beta_kin: float | NDArray,
-    lambda_bunch: float | NDArray,
-    e_rest_mev: float | NDArray,
-    **beam_kwargs,
+    beam: BeamConfig,
 ) -> float | NDArray:
     """Convert emittance from a phase space to another, or handle norm."""
-    k_1 = 360.0 * e_rest_mev / lambda_bunch
+    k_1 = 360.0 * beam.e_rest_mev / beam.lambda_bunch
     k_2 = gamma_kin * beta_kin
     k_3 = k_2 * gamma_kin**2
 
@@ -124,17 +109,15 @@ def twiss(
     twiss_orig: NDArray,
     gamma_kin: float | NDArray,
     key: str,
-    lambda_bunch: float | NDArray,
-    e_rest_mev: float | NDArray,
+    beam: BeamConfig,
     beta_kin: float | NDArray | None = None,
-    **beam_kwargs,
 ) -> NDArray:
     """Convert Twiss array from a phase space to another."""
     if beta_kin is None:
         beta_kin = np.sqrt(1.0 - gamma_kin**-2)
 
     # Lighten the dict
-    k_1 = e_rest_mev * (gamma_kin * beta_kin) * lambda_bunch / 360.0
+    k_1 = beam.e_rest_mev * (gamma_kin * beta_kin) * beam.lambda_bunch / 360.0
     k_2 = k_1 * beta_kin**2
     k_3 = k_2 * gamma_kin**2
 

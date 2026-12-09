@@ -29,7 +29,7 @@ def reconstruct_sigma(
     eps_is_normalized: bool = False,
     gamma_kin: NDArray | None = None,
     beta_kin: NDArray | None = None,
-    **beam,
+    beam: BeamConfig | None = None,
 ) -> NDArray:
     r"""Set :math:`\sigma` matrix from the two top components and emittance.
 
@@ -65,7 +65,7 @@ def reconstruct_sigma(
         Lorentz beta factor. The default is None. In this case, we compute it
         from ``gamma_kin``.
     beam :
-        Configuration dictionary holding the beam parameters.
+        Validated ``[beam]`` table.
 
     Returns
     -------
@@ -81,9 +81,7 @@ def reconstruct_sigma(
     if eps_is_normalized:
         assert gamma_kin is not None
         if beta_kin is None:
-            beta_kin = converters.energy(
-                energy_in=gamma_kin, key="gamma to beta", **beam
-            )
+            beta_kin = converters.energy(gamma_kin, "gamma to beta", beam)
             assert isinstance(beta_kin, np.ndarray)
         eps /= beta_kin * gamma_kin
 
@@ -179,7 +177,7 @@ def eps_from_sigma(
         f"normalize {phase_space_name}",
         gamma_kin=gamma_kin,
         beta_kin=beta_kin,
-        **beam_kwargs,
+        beam=beam_kwargs,
     )
     if is_initials:
         return eps_no_normalization[0], eps_normalized[0]
@@ -369,7 +367,7 @@ def eps_from_other_phase_space(
     eps_other: NDArray,
     gamma_kin: NDArray,
     beta_kin: NDArray,
-    **beam_kwargs,
+    beam: BeamConfig,
 ) -> tuple[NDArray, NDArray]: ...
 
 
@@ -380,7 +378,7 @@ def eps_from_other_phase_space(
     eps_other: float,
     gamma_kin: float,
     beta_kin: float,
-    **beam_kwargs,
+    beam: BeamConfig,
 ) -> tuple[float, float]: ...
 
 
@@ -390,7 +388,7 @@ def eps_from_other_phase_space(
     eps_other: NDArray | float,
     gamma_kin: NDArray | float,
     beta_kin: NDArray | float,
-    **beam_kwargs,
+    beam: BeamConfig,
 ) -> tuple[NDArray | float, NDArray | float]:
     """Convert emittance from another phase space.
 
@@ -413,8 +411,8 @@ def eps_from_other_phase_space(
         ``(n, )`` array (or float) of Lorentz gamma.
     beta_kin :
         ``(n, )`` array (or float) of Lorentz beta
-    beam_kwargs :
-        Configuration dictionary holding the initial beam parameters.
+    beam :
+        Validated ``[beam]`` table.
 
     Returns
     -------
@@ -426,11 +424,7 @@ def eps_from_other_phase_space(
     """
     convert_key = f"{other_phase_space_name} to {phase_space_name}"
     eps_normalized = converters.emittance(
-        eps_other,
-        convert_key,
-        gamma_kin=gamma_kin,
-        beta_kin=beta_kin,
-        **beam_kwargs,
+        eps_other, convert_key, gamma_kin, beta_kin, beam
     )
 
     eps_no_normalization = converters.emittance(
@@ -438,7 +432,7 @@ def eps_from_other_phase_space(
         f"de-normalize {phase_space_name}",
         gamma_kin,
         beta_kin,
-        **beam_kwargs,
+        beam,
     )
     return eps_no_normalization, eps_normalized
 
@@ -449,7 +443,7 @@ def twiss_from_other_phase_space(
     twiss_other: NDArray[np.float64],
     gamma_kin: NDArray[np.float64] | float,
     beta_kin: NDArray[np.float64] | float,
-    **beam,
+    beam: BeamConfig,
 ) -> NDArray:
     """Compute Twiss parameters from Twiss parameters in another plane.
 
@@ -466,7 +460,7 @@ def twiss_from_other_phase_space(
     beta_kin :
         ``(n, )`` array (or float) of Lorentz beta
     beam :
-        Configuration dictionary holding the initial beam parameters.
+        Validate ``[beam]`` table.
 
     Returns
     -------
@@ -481,7 +475,7 @@ def twiss_from_other_phase_space(
         twiss_other = twiss_other[np.newaxis, :]
 
     twiss = converters.twiss(
-        twiss_other, gamma_kin, convert_key, beta_kin=beta_kin, **beam
+        twiss_other, gamma_kin, convert_key, beam, beta_kin
     )
     if is_initial:
         return twiss[0, :]

@@ -65,7 +65,7 @@ def compute_acceptances(
         return np.nan, np.nan
 
     return _compute_acceptance_phase(phi_s), _compute_acceptance_energy(
-        phi_s, freq_cavity_mhz, w_kin, v_cav_mv, length_m, **beam_kwargs
+        phi_s, freq_cavity_mhz, w_kin, v_cav_mv, length_m, beam_kwargs
     )
 
 
@@ -118,9 +118,7 @@ def _compute_acceptance_energy(
     w_kin: float,
     v_cav_mv: float,
     length_m: float,
-    q_adim: float,
-    e_rest_mev: float,
-    **beam_kwargs,
+    beam: BeamConfig,
 ) -> float:
     r"""Compute the acceptance in energy.
 
@@ -136,12 +134,8 @@ def _compute_acceptance_energy(
         Cavity accelerating voltage in :unit:`MV`.
     length_m
         Cavity length in :unit:`m`.
-    q_adim
-        Beam adimensionned charge.
-    e_rest_mev
-        Beam rest energy in :unit:`MeV`.
-    beam_kwargs :
-        Remaining unused beam parameters.
+    beam :
+        Validated ``[beam]`` table.
 
     Returns
     -------
@@ -149,14 +143,14 @@ def _compute_acceptance_energy(
 
     """
     # q_over_m and m_over_q are not used... Even if they are mandatory args!
-    beta_kin = energy(
-        w_kin, "kin to beta", q_over_m=0.0, m_over_q=0, e_rest_mev=e_rest_mev
-    )
-    gamma_kin = energy(
-        w_kin, "kin to gamma", q_over_m=0, m_over_q=0, e_rest_mev=e_rest_mev
-    )
+    beta_kin = energy(w_kin, "kin to beta", beam)
+    gamma_kin = energy(w_kin, "kin to gamma", beam)
     factor = (
-        q_adim * v_cav_mv * (beta_kin * gamma_kin) ** 3 * e_rest_mev * c
+        beam.q_adim
+        * v_cav_mv
+        * (beta_kin * gamma_kin) ** 3
+        * beam.e_rest_mev
+        * c
     ) / (pi * freq_cavity_mhz * 1e6 * length_m)
     trig_term = phi_s * cos(phi_s) - sin(phi_s)
     return sqrt(2 * factor * trig_term)

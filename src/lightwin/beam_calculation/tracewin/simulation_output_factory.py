@@ -97,7 +97,7 @@ def _load_results_generic(
 
 
 def _set_energy_related_results(
-    results: dict[str, NDArray], **beam_kwargs: float | NDArray
+    results: dict[str, NDArray], beam: BeamConfig
 ) -> dict[str, NDArray]:
     """Compute the energy from ``gama-1`` column.
 
@@ -105,8 +105,8 @@ def _set_energy_related_results(
     ----------
     results :
         Dictionary holding the TraceWin results.
-    beam_kwargs :
-        Holds beam constants such as ``q_over_m`` or ``e_rest``.
+    beam :
+        Validated ``[beam]`` table.
 
     Returns
     -------
@@ -114,12 +114,8 @@ def _set_energy_related_results(
 
     """
     results["gamma"] = 1.0 + results["gama-1"]
-    results["w_kin"] = convert.energy(
-        results["gamma"], "gamma to kin", **beam_kwargs
-    )
-    results["beta"] = convert.energy(
-        results["w_kin"], "kin to beta", **beam_kwargs
-    )
+    results["w_kin"] = convert.energy(results["gamma"], "gamma to kin", beam)
+    results["beta"] = convert.energy(results["w_kin"], "kin to beta", beam)
     return results
 
 
@@ -443,7 +439,7 @@ class SimulationOutputFactoryTraceWin(SimulationOutputFactory):
     ) -> dict[str, NDArray]:
         """Load the TraceWin results, compute common interest quantities."""
         results = self.load_results(path_cal=path_cal)
-        results = _set_energy_related_results(results, **self._beam_kwargs)
+        results = _set_energy_related_results(results, self._beam_kwargs)
         results = _set_phase_related_results(
             results, z_in=input_particle.z_in, phi_in=input_particle.phi_abs
         )

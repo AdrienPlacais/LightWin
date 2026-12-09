@@ -80,7 +80,7 @@ class ParticleFullTrajectory:
         if isinstance(self.w_kin, list):
             self.w_kin = np.array(self.w_kin)
 
-        self.gamma = convert.energy(self.w_kin, "kin to gamma", **self.beam)
+        self.gamma = convert.energy(self.w_kin, "kin to gamma", self.beam)
         self.beta: NDArray
 
     def __str__(self) -> str:
@@ -97,7 +97,7 @@ class ParticleFullTrajectory:
 
     def compute_reduced_velocity(self) -> None:
         r"""Compute and store :math:`\beta`."""
-        self.beta = convert.energy(self.gamma, "gamma to beta", **self.beam)
+        self.beta = convert.energy(self.gamma, "gamma to beta", self.beam)
 
     def has(self, key: str) -> bool:
         """Tell if the required attribute is in this class or its subfields."""

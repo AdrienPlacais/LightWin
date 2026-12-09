@@ -99,7 +99,7 @@ class IPhaseSpaceBeamParameters(ABC):
             eps_other=eps_other,
             gamma_kin=gamma_kin,
             beta_kin=beta_kin,
-            **beam_kwargs,
+            beam=beam_kwargs,
         )
         twiss = twiss_from_other_phase_space(
             other_phase_space_name,
@@ -107,7 +107,7 @@ class IPhaseSpaceBeamParameters(ABC):
             twiss_other,
             gamma_kin,
             beta_kin,
-            **beam_kwargs,
+            beam=beam_kwargs,
         )
 
         eps_for_envelope = eps_no_normalization
