@@ -1,7 +1,5 @@
 """Gather in a single object all the parameters for LW to run."""
 
-from typing import Any
-
 from lightwin.beam_calculation.config import BeamCalculatorConfig
 from lightwin.config.base import Table
 from lightwin.core.beam_config import BeamConfig
@@ -21,14 +19,6 @@ class SimplestConfig(Table):
     """Initial beam properties."""
     beam_calculator: BeamCalculatorConfig
     """First beam calculator, used for optimisation."""
-
-    def to_legacy(self) -> dict[str, dict[str, Any]]:
-        """Format the configuration object as the old ones."""
-        return {
-            name: table.to_legacy()
-            for name in type(self).model_fields
-            if (table := getattr(self, name)) is not None
-        }
 
 
 class Config(SimplestConfig):

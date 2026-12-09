@@ -120,13 +120,6 @@ def test_errors_of_all_tables_are_reported_together() -> None:
     assert error.value.error_count() >= 2
 
 
-def test_to_legacy_has_one_dict_per_loaded_table() -> None:
-    """Check that absent tables are absent from the legacy dictionary."""
-    legacy = _validate(_BASE | {"wtf": "wtf_generic"}).to_legacy()
-    assert set(legacy) == {"files", "beam", "beam_calculator", "wtf"}
-    assert "plots" not in legacy
-
-
 def test_config_is_frozen() -> None:
     """Check that tables cannot be replaced after creation."""
     config = _validate(_BASE)

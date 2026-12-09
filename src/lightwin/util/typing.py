@@ -1,10 +1,6 @@
 """Define types for better code-completion and linting."""
 
-from collections.abc import Collection
-from pathlib import Path
-from typing import Any, Literal, NotRequired, TypedDict
-
-from numpy.typing import NDArray
+from typing import Literal, NotRequired, TypedDict
 
 #: List of different phase spaces.
 PHASE_SPACES = ("phiw", "phiw99", "t", "x", "x99", "y", "y99", "z", "zdelta")
@@ -524,52 +520,6 @@ DESIGN_SPACES_T = Literal[
 ]
 
 
-class DesignSpaceKw(TypedDict):
-    """Holds all ``TOML`` configuration entries for design space."""
-
-    design_space_preset: DESIGN_SPACES_T
-
-    from_file: bool
-    variables_filepaths: NotRequired[Path]
-    constraints_filepaths: NotRequired[Path]
-
-    variable_names: NotRequired[Collection[VARIABLES_T]]
-    constraints_names: NotRequired[Collection[CONSTRAINTS_T]]
-
-    max_increase_sync_phase_in_percent: NotRequired[float]
-    max_absolute_sync_phase_in_deg: NotRequired[float]
-    min_absolute_sync_phase_in_deg: NotRequired[float]
-    max_decrease_k_e_in_percent: NotRequired[float]
-    max_increase_k_e_in_percent: NotRequired[float]
-    maximum_k_e_is_calculated_wrt_maximum_k_e_of_section: NotRequired[bool]
-
-
-class BeamKwargs(TypedDict):
-    """Holds all beam properties.
-
-    ``e_mev``, ``e_rest_mev``, ``f_bunch_mhz``, ``i_milli_a``, ``q_adim``,
-    ``sigma`` correspond to ``TOML`` configuration entries.
-
-    ``inv_e_rest_mev``, ``gamma_init``, ``omega_0_bunch``, ``lambda_bunch``,
-    ``q_over_m``, ``m_over_q`` are calculated from ``TOML``-provided
-    properties.
-
-    """
-
-    e_mev: float
-    e_rest_mev: float
-    f_bunch_mhz: float
-    i_milli_a: float
-    q_adim: float
-    sigma: NDArray
-    inv_e_rest_mev: float
-    gamma_init: float
-    omega_0_bunch: float
-    lambda_bunch: float
-    q_over_m: float
-    m_over_q: float
-
-
 class CavParams(TypedDict):
     """Holds cavity parameters in a |SO|.
 
@@ -588,16 +538,3 @@ class CavParams(TypedDict):
 #: Allowed values for the ``id_nature`` key of ``wtf`` configuration table.
 ID_NATURE = ("cavity", "element", "lattice", "name", "section")
 ID_NATURE_T = Literal["cavity", "element", "lattice", "name", "section"]
-
-
-class ConfigKw(TypedDict):
-    """Holds all configuration dicts."""
-
-    files: dict[str, Any]
-    beam: BeamKwargs
-    beam_calculator: dict[str, Any]
-    beam_calculator_post: NotRequired[dict[str, Any]]
-    plots: dict[str, Any]
-    wtf: NotRequired[dict[str, Any]]
-    design_space: NotRequired[DesignSpaceKw]
-    evaluators: NotRequired[dict[str, Any]]

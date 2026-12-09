@@ -5,6 +5,8 @@ from typing import Any, Literal, Union, get_args, get_origin
 
 import pytest
 
+from lightwin.core.beam_config import BeamConfig
+
 pytestmark = pytest.mark.smoke
 
 from lightwin.optimisation.design_space.factory import (
@@ -80,9 +82,12 @@ def test_tuple_matches_literal(values: tuple[str, ...], literal: Any) -> None:
     assert set(values) == literal_values(literal)
 
 
-def test_beam_keys_match_beam_kwargs() -> None:
-    """Check that ``BEAM_KEYS`` lists exactly the keys of ``BeamKwargs``."""
-    assert set(t.BEAM_KEYS) == set(t.BeamKwargs.__annotations__)
+def test_beam_keys_are_beam_config_entries() -> None:
+    """Check that ``BEAM_KEYS`` lists exactly the entries of ``BeamConfig``."""
+    entries = set(BeamConfig.model_fields) | set(
+        BeamConfig.model_computed_fields
+    )
+    assert set(t.BEAM_KEYS) == entries
 
 
 def test_design_space_presets_are_all_implemented_but_user_defined() -> None:
