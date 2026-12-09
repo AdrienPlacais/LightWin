@@ -68,7 +68,7 @@ class ListOfElementsFactory:
         is_multipart: bool,
         default_field_map_folder: Path,
         load_fields: bool,
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         field_maps_in_3d: bool = False,
         load_cython_field_maps: bool = False,
         elements_to_dump: ABCMeta | tuple[ABCMeta, ...] = (),
@@ -96,7 +96,7 @@ class ListOfElementsFactory:
         load_fields :
             If field maps should be loaded; this is not necessary with
             :class:`.TraceWin`.
-        beam_kwargs :
+        beam :
             Arguments to instantiate :class:`.InitialBeamParameters`.
         field_maps_in_3d :
             If the given field map files are 3D.
@@ -106,7 +106,7 @@ class ListOfElementsFactory:
             Explicit list of |E| that can be safely ignored.
 
         """
-        freq_bunch_mhz = beam_kwargs.f_bunch_mhz
+        freq_bunch_mhz = beam.f_bunch_mhz
         assert isinstance(freq_bunch_mhz, float)
 
         self.initial_beam_factory = InitialBeamParametersFactory(
@@ -114,7 +114,7 @@ class ListOfElementsFactory:
             is_3d=True,
             # Useless with Envelope1D, Envelope3D, TraceWin if partran = 0
             is_multipart=True,
-            beam_kwargs=beam_kwargs,
+            beam=beam,
         )
 
         self.instructions_factory = InstructionsFactory(

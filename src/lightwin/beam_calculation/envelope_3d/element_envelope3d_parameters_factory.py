@@ -50,14 +50,14 @@ class ElementEnvelope3DParametersFactory(
         method: ENVELOPE3D_METHODS_T,
         n_steps_per_cell: int,
         solver_id: str,
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         phi_s_definition: PHI_S_MODELS = "historical",
     ) -> None:
         """Prepare import of proper functions."""
         self.method = method
         self.n_steps_per_cell = n_steps_per_cell
         self.solver_id = solver_id
-        self.beam_kwargs = beam_kwargs
+        self.beam = beam
         self.phi_s_definition = phi_s_definition
 
     def run(self, elt: Element) -> ElementEnvelope3DParameters:
@@ -84,7 +84,7 @@ class ElementEnvelope3DParametersFactory(
         }
 
         single_element_envelope_3d_parameters = subclass(
-            elt=elt, beam_kwargs=self.beam_kwargs, **kwargs
+            elt=elt, beam=self.beam, **kwargs
         )
 
         return single_element_envelope_3d_parameters

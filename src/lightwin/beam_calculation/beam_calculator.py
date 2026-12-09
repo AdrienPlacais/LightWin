@@ -62,7 +62,7 @@ class BeamCalculator(ABC):
         self,
         reference_phase_policy: REFERENCE_PHASE_POLICY_T,
         default_field_map_folder: Path | str,
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         export_phase: EXPORT_PHASES_T,
         flag_cython: bool = False,
         **kwargs,
@@ -75,7 +75,7 @@ class BeamCalculator(ABC):
             How reference phase of |CS| will be initialized.
         default_field_map_folder :
             Where to look for field map files by default.
-        beam_kwargs :
+        beam :
             The config dictionary holding all the initial beam properties.
         export_phase :
             The type of phase you want to export for your ``FIELD_MAP``.
@@ -97,7 +97,7 @@ class BeamCalculator(ABC):
         self.default_field_map_folder = (
             default_field_map_folder.resolve().absolute()
         )
-        self._beam_kwargs = beam_kwargs
+        self._beam = beam
 
         self.simulation_output_factory: SimulationOutputFactory
         self.list_of_elements_factory: ListOfElementsFactory

@@ -21,10 +21,7 @@ class SimulationOutputFactory(ABC):
     _is_3d: bool
 
     def __init__(
-        self,
-        is_multipart: bool,
-        beam_calculator_id: str,
-        beam_kwargs: BeamConfig,
+        self, is_multipart: bool, beam_calculator_id: str, beam: BeamConfig
     ) -> None:
         """Create the object.
 
@@ -36,19 +33,19 @@ class SimulationOutputFactory(ABC):
             ID of solver that created this object. Also used as the name of the
             subdirectory where results should be saved. Typically,
             ``"0_Envelope1D"`` or ``"1_TraceWin"``.
-        beam_kwargs :
+        beam :
             Beam properties.
 
         """
         self._is_multipart = is_multipart
         self._beam_calculator_id = beam_calculator_id
-        self._beam_kwargs = beam_kwargs
+        self._beam = beam
 
         self.transfer_matrix_factory = self._transfer_matrix_factory_class(
             self._is_3d
         )
         self.beam_parameters_factory = self._beam_parameters_factory_class(
-            self._is_3d, self._is_multipart, beam_kwargs=self._beam_kwargs
+            self._is_3d, self._is_multipart, beam=self._beam
         )
 
     @property

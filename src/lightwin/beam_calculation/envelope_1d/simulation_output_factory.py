@@ -56,7 +56,7 @@ class SimulationOutputFactoryEnvelope1D(SimulationOutputFactory):
             w_kin=self._format_w_kin(elts, single_elts_results),
             phi_abs=self._format_phi_abs(elts, single_elts_results),
             synchronous=True,
-            beam=self._beam_kwargs,
+            beam=self._beam,
         )
 
         element_to_index = elts.generate_element_to_index_func(

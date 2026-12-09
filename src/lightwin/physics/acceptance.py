@@ -24,7 +24,7 @@ def compute_acceptances(
     w_kin: float | None,
     v_cav_mv: float,
     length_m: float,
-    beam_kwargs: BeamConfig,
+    beam: BeamConfig,
 ) -> tuple[float, float]:
     r"""Compute acceptances in phase and energy.
 
@@ -43,7 +43,7 @@ def compute_acceptances(
         Cavity accelerating voltage in :unit:`MV`.
     length_m
         Cavity length in :unit:`m`.
-    beam_kwargs
+    beam
         Dict holding beam parameters, and in particular the adimensionned
         charge ``q_adim`` and the rest energy ``e_rest_mev``.
 
@@ -65,7 +65,7 @@ def compute_acceptances(
         return np.nan, np.nan
 
     return _compute_acceptance_phase(phi_s), _compute_acceptance_energy(
-        phi_s, freq_cavity_mhz, w_kin, v_cav_mv, length_m, beam_kwargs
+        phi_s, freq_cavity_mhz, w_kin, v_cav_mv, length_m, beam
     )
 
 

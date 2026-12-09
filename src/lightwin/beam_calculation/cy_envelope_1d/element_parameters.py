@@ -44,7 +44,7 @@ class ElementCyEnvelope1DParameters(ElementEnvelope1DParameters):
         self,
         length_m: float,
         n_steps: int,
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         transf_mat_function: Callable | None = None,
         **kwargs: str | int,
     ) -> None:
@@ -54,7 +54,7 @@ class ElementCyEnvelope1DParameters(ElementEnvelope1DParameters):
         super().__init__(
             length_m=length_m,
             n_steps=n_steps,
-            beam_kwargs=beam_kwargs,
+            beam=beam,
             transf_mat_function=transf_mat_function,
             **kwargs,
         )
@@ -107,7 +107,7 @@ class FieldMapCyEnvelope1DParameters(
         method: CY_ENVELOPE1D_METHODS_T,
         n_steps_per_cell: int,
         solver_id: str,
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         phi_s_model: PHI_S_MODELS = "historical",
         **kwargs: str | int,
     ) -> None:
@@ -117,7 +117,7 @@ class FieldMapCyEnvelope1DParameters(
             method=method,
             n_steps_per_cell=n_steps_per_cell,
             solver_id=solver_id,
-            beam_kwargs=beam_kwargs,
+            beam=beam,
             phi_s_model=phi_s_model,
             **kwargs,
         )

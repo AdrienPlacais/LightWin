@@ -38,13 +38,13 @@ class BeamParametersFactory(ABC):
     """
 
     def __init__(
-        self, is_3d: bool, is_multipart: bool, beam_kwargs: BeamConfig
+        self, is_3d: bool, is_multipart: bool, beam: BeamConfig
     ) -> None:
         """Initialize the class."""
         self.phase_spaces = self._determine_phase_spaces(is_3d, is_multipart)
         self.is_3d = is_3d
         self.is_multipart = is_multipart
-        self._beam_kwargs = beam_kwargs
+        self._beam = beam
 
     def _determine_phase_spaces(
         self, is_3d: bool, is_multipart: bool
@@ -70,9 +70,7 @@ class BeamParametersFactory(ABC):
             f"Shape mismatch: {gamma_kin.shape = } different from {z_abs.shape = }."
         )
 
-        beta_kin = converters.energy(
-            gamma_kin, "gamma to beta", self._beam_kwargs
-        )
+        beta_kin = converters.energy(gamma_kin, "gamma to beta", self._beam)
         assert isinstance(beta_kin, np.ndarray)
         return z_abs, gamma_kin, beta_kin
 
@@ -135,7 +133,7 @@ class BeamParametersFactory(ABC):
                 phase_space_name,
                 gamma_kin,
                 beta_kin,
-                beam_kwargs=self._beam_kwargs,
+                beam=self._beam,
             )
             setattr(beam_parameters, phase_space_name, phase_space)
 
@@ -174,7 +172,7 @@ class BeamParametersFactory(ABC):
             Lorentz gamma factor.
         beta_kin :
             Lorentz beta factor.
-        beam_kwargs :
+        beam :
             Configuration dictionary holding initial beam parameters.
 
         """
@@ -189,7 +187,7 @@ class BeamParametersFactory(ABC):
                     tm_cumul=transfer_matrix,
                     gamma_kin=gamma_kin,
                     beta_kin=beta_kin,
-                    beam_kwargs=self._beam_kwargs,
+                    beam=self._beam,
                 )
             )
             setattr(beam_parameters, phase_space_name, phase_space)
@@ -231,11 +229,7 @@ class BeamParametersFactory(ABC):
         r"""Initialize transfer matrices from :math:`\sigma` beam matrix."""
         for phase_space_name, sigma in zip(phase_space_names, sigmas):
             phase_space = PhaseSpaceBeamParameters.from_sigma(
-                phase_space_name,
-                sigma,
-                gamma_kin,
-                beta_kin,
-                beam_kwargs=self._beam_kwargs,
+                phase_space_name, sigma, gamma_kin, beta_kin, beam=self._beam
             )
             setattr(beam_parameters, phase_space_name, phase_space)
 
@@ -254,7 +248,7 @@ class InitialBeamParametersFactory(ABC):
     """
 
     def __init__(
-        self, is_3d: bool, is_multipart: bool, beam_kwargs: BeamConfig
+        self, is_3d: bool, is_multipart: bool, beam: BeamConfig
     ) -> None:
         """Create factory and list of phase spaces to generate.
 
@@ -264,14 +258,14 @@ class InitialBeamParametersFactory(ABC):
             If the simulation is in 3D.
         is_multipart :
             If the simulation is a multiparticle.
-        beam_kwargs :
+        beam :
             Configuration dict holding some constants of the beam.
 
         """
         # self.phase_spaces = self._determine_phase_spaces(is_3d)
         # self.is_3d = is_3d
         # self.is_multipart = is_multipart
-        self._beam_kwargs = beam_kwargs
+        self._beam = beam
 
         self.phase_spaces = ("x", "y", "z", "zdelta")
 
@@ -296,10 +290,8 @@ class InitialBeamParametersFactory(ABC):
             Beam parameters at the start of the linac.
 
         """
-        gamma_kin = converters.energy(w_kin, "kin to gamma", self._beam_kwargs)
-        beta_kin = converters.energy(
-            gamma_kin, "gamma to beta", self._beam_kwargs
-        )
+        gamma_kin = converters.energy(w_kin, "kin to gamma", self._beam)
+        beta_kin = converters.energy(gamma_kin, "gamma to beta", self._beam)
         assert isinstance(gamma_kin, float)
         assert isinstance(beta_kin, float)
 
@@ -470,7 +462,7 @@ class InitialBeamParametersFactory(ABC):
                 sigma,
                 initial_beam_parameters.gamma_kin,
                 initial_beam_parameters.beta_kin,
-                beam_kwargs=self._beam_kwargs,
+                beam=self._beam,
             )
             setattr(initial_beam_parameters, phase_space_name, phase_space)
 
@@ -515,7 +507,7 @@ class InitialBeamParametersFactory(ABC):
                     phase_space_name,
                     initial_beam_parameters.gamma_kin,
                     initial_beam_parameters.beta_kin,
-                    beam_kwargs=self._beam_kwargs,
+                    beam=self._beam,
                 )
             )
             setattr(initial_beam_parameters, phase_space_name, phase_space)

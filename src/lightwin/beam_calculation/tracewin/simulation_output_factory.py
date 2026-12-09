@@ -317,7 +317,7 @@ class SimulationOutputFactoryTraceWin(SimulationOutputFactory):
         self,
         is_multipart: bool,
         beam_calculator_id: str,
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         filename: Path,
         beam_calc_parameters_factory: ElementTraceWinParametersFactory,
     ) -> None:
@@ -325,7 +325,7 @@ class SimulationOutputFactoryTraceWin(SimulationOutputFactory):
         super().__init__(
             is_multipart=is_multipart,
             beam_calculator_id=beam_calculator_id,
-            beam_kwargs=beam_kwargs,
+            beam=beam,
         )
         self._filename = filename
         self.beam_calc_parameters_factory = beam_calc_parameters_factory
@@ -398,7 +398,7 @@ class SimulationOutputFactoryTraceWin(SimulationOutputFactory):
             w_kin=results["w_kin"],
             phi_abs=results["phi_abs"],
             synchronous=True,
-            beam=self._beam_kwargs,
+            beam=self._beam,
         )
 
         cav_params = self._get_cav_params(path_cal, len(elts))
@@ -439,7 +439,7 @@ class SimulationOutputFactoryTraceWin(SimulationOutputFactory):
     ) -> dict[str, NDArray]:
         """Load the TraceWin results, compute common interest quantities."""
         results = self.load_results(path_cal=path_cal)
-        results = _set_energy_related_results(results, self._beam_kwargs)
+        results = _set_energy_related_results(results, self._beam)
         results = _set_phase_related_results(
             results, z_in=input_particle.z_in, phi_in=input_particle.phi_abs
         )
@@ -517,10 +517,7 @@ class SimulationOutputFactoryTraceWin(SimulationOutputFactory):
             self._beam_calculator_id
         )
         synch_trajectory = ParticleFullTrajectory(
-            w_kin=nan_arr,
-            phi_abs=nan_arr,
-            synchronous=True,
-            beam=self._beam_kwargs,
+            w_kin=nan_arr, phi_abs=nan_arr, synchronous=True, beam=self._beam
         )
         cav_params: CavParams = {
             "acceptance_energy": [0.0] * len(elts),

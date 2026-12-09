@@ -104,7 +104,7 @@ def eps_from_sigma(
     sigma: NDArray,
     gamma_kin: NDArray,
     beta_kin: NDArray,
-    beam_kwargs: BeamConfig,
+    beam: BeamConfig,
 ) -> tuple[NDArray, NDArray]: ...
 
 
@@ -114,7 +114,7 @@ def eps_from_sigma(
     sigma: NDArray,
     gamma_kin: float,
     beta_kin: float,
-    beam_kwargs: BeamConfig,
+    beam: BeamConfig,
 ) -> tuple[float, float]: ...
 
 
@@ -123,7 +123,7 @@ def eps_from_sigma(
     sigma: NDArray,
     gamma_kin: NDArray | float,
     beta_kin: NDArray | float,
-    beam_kwargs: BeamConfig,
+    beam: BeamConfig,
 ) -> tuple[NDArray | float, NDArray | float]:
     r"""Compute emittance from :math:`\sigma` beam matrix.
 
@@ -141,7 +141,7 @@ def eps_from_sigma(
         ``(n, )`` (or float) Lorentz gamma factor.
     beta_kin :
         ``(n, )`` (or float) Lorentz beta factor.
-    beam_kwargs :
+    beam :
         Configuration dictionary holding the initial beam parameters.
 
     Returns
@@ -177,7 +177,7 @@ def eps_from_sigma(
         f"normalize {phase_space_name}",
         gamma_kin=gamma_kin,
         beta_kin=beta_kin,
-        beam=beam_kwargs,
+        beam=beam,
     )
     if is_initials:
         return eps_no_normalization[0], eps_normalized[0]

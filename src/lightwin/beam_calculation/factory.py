@@ -94,7 +94,7 @@ class BeamCalculatorsFactory:
         if hasattr(self, "_initialized"):
             return
 
-        self._beam_kwargs = beam
+        self._beam = beam
         self._initialized = True
 
         self._original_dat_dir: Path = files.dat_file.parent
@@ -166,7 +166,7 @@ class BeamCalculatorsFactory:
         beam_calculator = beam_calculator_class(
             reference_phase_policy=reference_phase_policy,
             default_field_map_folder=self._original_dat_dir,
-            beam_kwargs=self._beam_kwargs,
+            beam=self._beam,
             flag_cython=flag_cython,
             export_phase=export_phase,
             **beam_calculator_kw,

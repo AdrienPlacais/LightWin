@@ -56,7 +56,7 @@ class ElementEnvelope1DParameters(ElementBeamCalculatorParameters):
         self,
         length_m: float,
         n_steps: int,
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         transf_mat_function: Callable | None = None,
         **kwargs: str | int,
     ) -> None:
@@ -65,7 +65,7 @@ class ElementEnvelope1DParameters(ElementBeamCalculatorParameters):
             transf_mat_function = self._proper_transfer_matrix_func("Drift")
         self.transf_mat_function = transf_mat_function
         self.n_steps = n_steps
-        self._beam_kwargs = beam_kwargs
+        self._beam = beam
         self.d_z = length_m / self.n_steps
         self.rel_mesh = np.linspace(0.0, length_m, self.n_steps + 1)
 
@@ -107,7 +107,7 @@ class ElementEnvelope1DParameters(ElementBeamCalculatorParameters):
         **kwargs,
     ) -> dict:
         """Calculate beam propagation in the |E|."""
-        gamma_in = convert.energy(w_kin, "kin to gamma", self._beam_kwargs)
+        gamma_in = convert.energy(w_kin, "kin to gamma", self._beam)
         tm_kwargs = self.transfer_matrix_kw(
             w_kin=w_kin,
             phi_0_rel=phi_0_rel,
@@ -129,9 +129,7 @@ class ElementEnvelope1DParameters(ElementBeamCalculatorParameters):
         """Convert the results given by the transf_mat function to dict."""
         if integrated_field is not None:
             raise ValueError("Expected None integrated field.")
-        w_kin = convert.energy(
-            gamma_phi[:, 0], "gamma to kin", self._beam_kwargs
-        )
+        w_kin = convert.energy(gamma_phi[:, 0], "gamma to kin", self._beam)
         results = {
             "r_zz": r_zz,
             "cav_params": None,
@@ -173,7 +171,7 @@ class DriftEnvelope1DParameters(ElementEnvelope1DParameters):
     def __init__(
         self,
         elt: Element,
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         n_steps: int = 1,
         **kwargs: str | int,
     ) -> None:
@@ -181,7 +179,7 @@ class DriftEnvelope1DParameters(ElementEnvelope1DParameters):
         super().__init__(
             length_m=elt.length_m,
             n_steps=n_steps,
-            beam_kwargs=beam_kwargs,
+            beam=beam,
             transf_mat_function=None,
             **kwargs,
         )
@@ -190,7 +188,7 @@ class DriftEnvelope1DParameters(ElementEnvelope1DParameters):
         """Set keyword arguments for the transfer matrix function."""
         return {
             "delta_s": self.d_z,
-            "omega_0_bunch": self._beam_kwargs.omega_0_bunch,
+            "omega_0_bunch": self._beam.omega_0_bunch,
             "n_steps": self.n_steps,
         }
 
@@ -209,7 +207,7 @@ class FieldMapEnvelope1DParameters(ElementEnvelope1DParameters):
         method: ENVELOPE1D_METHODS_T,
         n_steps_per_cell: int,
         solver_id: str,
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         phi_s_model: PHI_S_MODELS = "historical",
         **kwargs: str | int,
     ) -> None:
@@ -228,7 +226,7 @@ class FieldMapEnvelope1DParameters(ElementEnvelope1DParameters):
         super().__init__(
             elt.length_m,
             n_steps,
-            beam_kwargs=beam_kwargs,
+            beam=beam,
             transf_mat_function=transf_mat_function,
             **kwargs,
         )
@@ -238,9 +236,7 @@ class FieldMapEnvelope1DParameters(ElementEnvelope1DParameters):
             self.compute_cavity_parameters,
         )
         self._delta_gamma_norm = (
-            self._beam_kwargs.q_adim
-            * self.d_z
-            * self._beam_kwargs.inv_e_rest_mev
+            self._beam.q_adim * self.d_z * self._beam.inv_e_rest_mev
         )
 
     def transfer_matrix_kw(
@@ -328,9 +324,7 @@ class FieldMapEnvelope1DParameters(ElementEnvelope1DParameters):
         """
         if integrated_field is None:
             raise ValueError("Expected non-None integrated field.")
-        w_kin = convert.energy(
-            gamma_phi[:, 0], "gamma to kin", self._beam_kwargs
-        )
+        w_kin = convert.energy(gamma_phi[:, 0], "gamma to kin", self._beam)
         gamma_phi[:, 1] = self._rf_to_bunch(gamma_phi[:, 1])
         cav_params = self.compute_cavity_parameters(integrated_field)
         results = {
@@ -356,9 +350,7 @@ class FieldMapEnvelope1DParameters(ElementEnvelope1DParameters):
     ) -> dict:
         """Convert the results given by the transf_mat function to a dict."""
         assert integrated_field is None
-        w_kin = convert.energy(
-            gamma_phi[:, 0], "gamma to kin", self._beam_kwargs
-        )
+        w_kin = convert.energy(gamma_phi[:, 0], "gamma to kin", self._beam)
         cav_params = self.compute_cavity_parameters(np.nan)
         results = {
             "r_zz": r_zz,
@@ -373,7 +365,7 @@ class FieldMapEnvelope1DParameters(ElementEnvelope1DParameters):
         """Give the element parameters necessary to compute transfer matrix."""
         return {
             "delta_s": self.d_z,
-            "omega_0_bunch": self._beam_kwargs.omega_0_bunch,
+            "omega_0_bunch": self._beam.omega_0_bunch,
             "n_steps": self.n_steps,
         }
 
@@ -394,7 +386,7 @@ class SuperposedFieldMapEnvelope1DParameters(ElementEnvelope1DParameters):
         method: Literal["RK4"],
         n_steps_per_cell: int,
         solver_id: str,
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         phi_s_model: PHI_S_MODELS = "historical",
         **kwargs: str | int,
     ) -> None:
@@ -423,7 +415,7 @@ class SuperposedFieldMapEnvelope1DParameters(ElementEnvelope1DParameters):
         super().__init__(
             elt.length_m,
             n_steps,
-            beam_kwargs=beam_kwargs,
+            beam=beam,
             transf_mat_function=transf_mat_function,
             **kwargs,
         )
@@ -477,9 +469,7 @@ class SuperposedFieldMapEnvelope1DParameters(ElementEnvelope1DParameters):
 
         """
         assert integrated_field is not None
-        w_kin = convert.energy(
-            gamma_phi[:, 0], "gamma to kin", self._beam_kwargs
-        )
+        w_kin = convert.energy(gamma_phi[:, 0], "gamma to kin", self._beam)
         gamma_phi[:, 1] = self._rf_to_bunch(gamma_phi[:, 1])
         cav_params = self.compute_cavity_parameters(integrated_field)
         results = {
@@ -509,7 +499,7 @@ class BendEnvelope1DParameters(ElementEnvelope1DParameters):
     def __init__(
         self,
         elt: Bend,
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         n_steps: int = 1,
         **kwargs: str | int,
     ) -> None:
@@ -519,7 +509,7 @@ class BendEnvelope1DParameters(ElementEnvelope1DParameters):
         ----------
         elt :
             ``BEND`` element.
-        beam_kwargs :
+        beam :
             Configuration dict holding all initial beam properties.
         n_steps :
             Number of integration steps.
@@ -533,7 +523,7 @@ class BendEnvelope1DParameters(ElementEnvelope1DParameters):
         super().__init__(
             elt.length_m,
             n_steps=n_steps,
-            beam_kwargs=beam_kwargs,
+            beam=beam,
             transf_mat_function=transf_mat_function,
             **kwargs,
         )
@@ -586,12 +576,12 @@ class BendEnvelope1DParameters(ElementEnvelope1DParameters):
 
     def transfer_matrix_kw(self, *args, **kwargs) -> dict[str, Any]:
         """Set keyword arguments for the transfer matrix function."""
-        return self._beam_kwargs | {
+        return self._beam | {
             "delta_s": self.d_z,
             "factor_1": self.factor_1,
             "factor_2": self.factor_2,
             "factor_3": self.factor_3,
-            "omega_0_bunch": self._beam_kwargs.omega_0_bunch,
+            "omega_0_bunch": self._beam.omega_0_bunch,
         }
 
 
@@ -601,7 +591,7 @@ class DummyEnvelope1DParameters(ElementEnvelope1DParameters):
     def __init__(
         self,
         elt: Element,
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         n_steps: int = 1,
         **kwargs: str | int,
     ) -> None:
@@ -609,7 +599,7 @@ class DummyEnvelope1DParameters(ElementEnvelope1DParameters):
         super().__init__(
             length_m=elt.length_m,
             n_steps=n_steps,
-            beam_kwargs=beam_kwargs,
+            beam=beam,
             transf_mat_function=transfer_matrices.z_dummy,
             **kwargs,
         )
@@ -618,6 +608,6 @@ class DummyEnvelope1DParameters(ElementEnvelope1DParameters):
         """Set keyword arguments for the transfer matrix function."""
         return {
             "delta_s": self.d_z,
-            "omega_0_bunch": self._beam_kwargs.omega_0_bunch,
+            "omega_0_bunch": self._beam.omega_0_bunch,
             "n_steps": self.n_steps,
         }

@@ -34,7 +34,7 @@ class IPhaseSpaceBeamParameters(ABC):
     phase_space_name: PHASE_SPACE_T
     eps_no_normalization: NDArray[np.float64] | float
     eps_normalized: NDArray[np.float64] | float
-    # _beam_kwargs: BeamConfig
+    # _beam: BeamConfig
     envelopes: NDArray[np.float64] | None = None
     twiss: NDArray[np.float64] | None = None
     sigma: NDArray[np.float64] | None = None
@@ -52,16 +52,12 @@ class IPhaseSpaceBeamParameters(ABC):
         sigma: NDArray[np.float64],
         gamma_kin: NDArray[np.float64] | float,
         beta_kin: NDArray[np.float64] | float,
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         **kwargs: NDArray[np.float64],
     ) -> Self:
         """Compute Twiss, eps, envelopes just from sigma matrix."""
         eps_no_normalization, eps_normalized = eps_from_sigma(
-            phase_space_name,
-            sigma,
-            gamma_kin,
-            beta_kin,
-            beam_kwargs=beam_kwargs,
+            phase_space_name, sigma, gamma_kin, beta_kin, beam=beam
         )
         twiss = twiss_from_sigma(phase_space_name, sigma, eps_no_normalization)
         envelopes = envelopes_from_sigma(phase_space_name, sigma)
@@ -72,7 +68,7 @@ class IPhaseSpaceBeamParameters(ABC):
             sigma=sigma,
             twiss=twiss,
             envelopes=envelopes,
-            # _beam_kwargs=beam_kwargs,
+            # _beam=beam,
             **kwargs,
         )
         return phase_space
@@ -84,7 +80,7 @@ class IPhaseSpaceBeamParameters(ABC):
         phase_space_name: PHASE_SPACE_T,
         gamma_kin: NDArray[np.float64] | float,
         beta_kin: NDArray[np.float64] | float,
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         **kwargs: NDArray[np.float64],  # sigma, tm_cumul
     ) -> Self:
         """Fully initialize from another phase space."""
@@ -99,7 +95,7 @@ class IPhaseSpaceBeamParameters(ABC):
             eps_other=eps_other,
             gamma_kin=gamma_kin,
             beta_kin=beta_kin,
-            beam=beam_kwargs,
+            beam=beam,
         )
         twiss = twiss_from_other_phase_space(
             other_phase_space_name,
@@ -107,7 +103,7 @@ class IPhaseSpaceBeamParameters(ABC):
             twiss_other,
             gamma_kin,
             beta_kin,
-            beam=beam_kwargs,
+            beam=beam,
         )
 
         eps_for_envelope = eps_no_normalization
@@ -120,7 +116,7 @@ class IPhaseSpaceBeamParameters(ABC):
             eps_normalized=eps_normalized,
             twiss=twiss,
             envelopes=envelopes,
-            # _beam_kwargs=beam_kwargs,
+            # _beam=beam,
             **kwargs,
         )
         return phase_space

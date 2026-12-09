@@ -65,7 +65,7 @@ class ElementEnvelope1DParametersFactory(
         method: ENVELOPE1D_METHODS_T,
         n_steps_per_cell: int,
         solver_id: str,
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         phi_s_definition: PHI_S_MODELS = "historical",
     ) -> None:
         """Prepare import of proper functions."""
@@ -74,7 +74,7 @@ class ElementEnvelope1DParametersFactory(
         self.n_steps_per_cell = n_steps_per_cell
         self.solver_id = solver_id
         self.phi_s_definition = phi_s_definition
-        self.beam_kwargs = beam_kwargs
+        self.beam = beam
 
     def run(self, elt: Element) -> ElementEnvelope1DParameters:
         """Create the proper subclass of solver parameters, instantiate it.
@@ -107,7 +107,7 @@ class ElementEnvelope1DParametersFactory(
             "phi_s_definition": self.phi_s_definition,
         }
         single_element_envelope_1d_parameters = subclass(
-            elt=elt, beam_kwargs=self.beam_kwargs, **kwargs
+            elt=elt, beam=self.beam, **kwargs
         )
 
         return single_element_envelope_1d_parameters

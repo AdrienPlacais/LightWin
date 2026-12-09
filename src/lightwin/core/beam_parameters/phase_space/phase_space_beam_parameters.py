@@ -47,7 +47,7 @@ class PhaseSpaceBeamParameters(IPhaseSpaceBeamParameters):
         tm_cumul: NDArray[np.float64],
         gamma_kin: NDArray[np.float64],
         beta_kin: NDArray[np.float64],
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
     ) -> Self:
         r"""Compute :math:`\sigma` matrix, and everything from it."""
         sigma = sigma_from_transfer_matrices(sigma_in, tm_cumul)
@@ -57,7 +57,7 @@ class PhaseSpaceBeamParameters(IPhaseSpaceBeamParameters):
             gamma_kin,
             beta_kin,
             tm_cumul=tm_cumul,
-            beam_kwargs=beam_kwargs,
+            beam=beam,
         )
         return phase_space
 
@@ -68,17 +68,12 @@ class PhaseSpaceBeamParameters(IPhaseSpaceBeamParameters):
         sigma: NDArray[np.float64],
         gamma_kin: NDArray[np.float64],
         beta_kin: NDArray[np.float64],
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         **kwargs: NDArray[np.float64],  # tm_cumul
     ) -> Self:
         """Compute Twiss, eps, envelopes just from sigma matrix."""
         return super().from_sigma(
-            phase_space_name,
-            sigma,
-            gamma_kin,
-            beta_kin,
-            beam_kwargs=beam_kwargs,
-            **kwargs,
+            phase_space_name, sigma, gamma_kin, beta_kin, beam=beam, **kwargs
         )
 
     @classmethod
@@ -88,7 +83,7 @@ class PhaseSpaceBeamParameters(IPhaseSpaceBeamParameters):
         phase_space_name: str,
         gamma_kin: NDArray[np.float64],
         beta_kin: NDArray[np.float64],
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         **kwargs: NDArray[np.float64],  # sigma, tm_cumul
     ) -> Self:
         """Fully initialize from another phase space."""
@@ -97,7 +92,7 @@ class PhaseSpaceBeamParameters(IPhaseSpaceBeamParameters):
             phase_space_name,
             gamma_kin,
             beta_kin,
-            beam_kwargs=beam_kwargs,
+            beam=beam,
             **kwargs,
         )
 

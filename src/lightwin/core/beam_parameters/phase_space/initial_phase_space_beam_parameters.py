@@ -48,17 +48,12 @@ class InitialPhaseSpaceBeamParameters(IPhaseSpaceBeamParameters):
         sigma: NDArray,
         gamma_kin: float,
         beta_kin: float,
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         **kwargs: NDArray,  # tm_cumul
     ) -> Self:
         """Compute Twiss, eps, envelopes just from sigma matrix."""
         return super().from_sigma(
-            phase_space_name,
-            sigma,
-            gamma_kin,
-            beta_kin,
-            beam_kwargs=beam_kwargs,
-            **kwargs,
+            phase_space_name, sigma, gamma_kin, beta_kin, beam=beam, **kwargs
         )
 
     @classmethod
@@ -68,7 +63,7 @@ class InitialPhaseSpaceBeamParameters(IPhaseSpaceBeamParameters):
         phase_space_name: PHASE_SPACE_T,
         gamma_kin: float,
         beta_kin: float,
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         **kwargs: NDArray,  # sigma, tm_cumul
     ) -> Self:
         """Fully initialize from another phase space."""
@@ -77,7 +72,7 @@ class InitialPhaseSpaceBeamParameters(IPhaseSpaceBeamParameters):
             phase_space_name,
             gamma_kin,
             beta_kin,
-            beam_kwargs=beam_kwargs,
+            beam=beam,
             **kwargs,
         )
 

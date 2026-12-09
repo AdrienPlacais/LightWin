@@ -35,7 +35,7 @@ class CyEnvelope1D(Envelope1D):
         *,
         reference_phase_policy: REFERENCE_PHASE_POLICY_T,
         default_field_map_folder: Path | str,
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         export_phase: EXPORT_PHASES_T,
         phi_s_definition: PHI_S_MODELS = "historical",
         n_steps_per_cell: int,
@@ -46,7 +46,7 @@ class CyEnvelope1D(Envelope1D):
         super().__init__(
             reference_phase_policy=reference_phase_policy,
             default_field_map_folder=default_field_map_folder,
-            beam_kwargs=beam_kwargs,
+            beam=beam,
             export_phase=export_phase,
             phi_s_definition=phi_s_definition,
             n_steps_per_cell=n_steps_per_cell,
@@ -64,14 +64,14 @@ class CyEnvelope1D(Envelope1D):
         self.simulation_output_factory = SimulationOutputFactoryCyEnvelope1D(
             is_multipart=self.is_a_multiparticle_simulation,
             beam_calculator_id=self.id,
-            beam_kwargs=self._beam_kwargs,
+            beam=self._beam,
         )
         self.beam_calc_parameters_factory = (
             ElementCyEnvelope1DParametersFactory(
                 method=self.method,
                 n_steps_per_cell=self.n_steps_per_cell,
                 solver_id=self.id,
-                beam_kwargs=self._beam_kwargs,
+                beam=self._beam,
             )
         )
         self.list_of_elements_factory = ListOfElementsFactory(
@@ -79,7 +79,7 @@ class CyEnvelope1D(Envelope1D):
             self.is_a_multiparticle_simulation,
             default_field_map_folder=self.default_field_map_folder,
             load_fields=True,
-            beam_kwargs=self._beam_kwargs,
+            beam=self._beam,
             field_maps_in_3d=False,  # not implemented anyway
             load_cython_field_maps=True,
             elements_to_dump=(),

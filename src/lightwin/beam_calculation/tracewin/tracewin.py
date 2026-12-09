@@ -55,7 +55,7 @@ class TraceWin(BeamCalculator):
         self,
         reference_phase_policy: REFERENCE_PHASE_POLICY_T,
         default_field_map_folder: Path | str,
-        beam_kwargs: BeamConfig,
+        beam: BeamConfig,
         export_phase: EXPORT_PHASES_T,
         executable: Path,
         ini_path: Path,
@@ -74,7 +74,7 @@ class TraceWin(BeamCalculator):
             How reference phase of |CS| will be initialized.
         default_field_map_folder :
             Where to look for field map files by default.
-        beam_kwargs :
+        beam :
             The config dictionary holding all the initial beam properties.
         export_phase :
             The type of phase you want to export for your ``FIELD_MAP``.
@@ -103,7 +103,7 @@ class TraceWin(BeamCalculator):
         #: - If set to ``None``, we ensure that TraceWin will not pick-up any
         #:   ``CAL``.
         self.cal_file = cal_file
-        self._beam_kwargs = beam_kwargs
+        self._beam = beam
 
         self._filename = (
             Path("partran1.out")
@@ -113,7 +113,7 @@ class TraceWin(BeamCalculator):
         super().__init__(
             reference_phase_policy=reference_phase_policy,
             default_field_map_folder=default_field_map_folder,
-            beam_kwargs=beam_kwargs,
+            beam=beam,
             export_phase=export_phase,
             **kwargs,
         )
@@ -140,7 +140,7 @@ class TraceWin(BeamCalculator):
             self.is_a_multiparticle_simulation,
             default_field_map_folder=self.default_field_map_folder,
             load_fields=True,
-            beam_kwargs=self._beam_kwargs,
+            beam=self._beam,
             field_maps_in_3d=False,  # not implemented anyway
             load_cython_field_maps=False,
             elements_to_dump=(),
@@ -149,7 +149,7 @@ class TraceWin(BeamCalculator):
         self.simulation_output_factory = SimulationOutputFactoryTraceWin(
             is_multipart=self.is_a_multiparticle_simulation,
             beam_calculator_id=self.id,
-            beam_kwargs=self._beam_kwargs,
+            beam=self._beam,
             filename=self._filename,
             beam_calc_parameters_factory=self.beam_calc_parameters_factory,
         )

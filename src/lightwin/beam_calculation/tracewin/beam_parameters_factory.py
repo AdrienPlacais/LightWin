@@ -46,7 +46,7 @@ class BeamParametersFactoryTraceWin(BeamParametersFactory):
                 eps_is_normalized=True,
                 gamma_kin=gamma_kin,
                 beta_kin=beta_kin,
-                beam=self._beam_kwargs,
+                beam=self._beam,
             )
             for phase_space_name, data_to_retrieve_sigma in zip(
                 phase_space_names, data_to_retrieve_sigmas
