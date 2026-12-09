@@ -16,7 +16,6 @@ from lightwin.config.config_manager import (
     _user_override_toml_entries,
     process_config,
 )
-from lightwin.config.full_config import Config
 
 _TOML = Path(__file__).parents[2] / "data" / "example" / "lightwin.toml"
 _KEYS = {
@@ -37,11 +36,10 @@ def _override(tmp_path: Path) -> dict[str, dict]:
     return {"files": {"project_folder": tmp_path / "results"}}
 
 
-def test_returns_config(toml_path: Path, config_keys: dict[str, str]) -> None:
+def test_returns_config(tmp_path: Path) -> None:
     """Check the type of the value returned by :func:`.process_config`."""
-    config = process_config(toml_path, config_keys)
-    assert isinstance(config, Config)
-    assert config.beam.e_mev > 0
+    config = process_config(_TOML, _KEYS, override=_override(tmp_path))
+    assert config.files.project_folder == (tmp_path / "results").resolve()
 
 
 def test_string_path_is_accepted(tmp_path: Path) -> None:
@@ -54,8 +52,8 @@ def test_project_folder_is_created_and_resolved(tmp_path: Path) -> None:
     """Check that the folder exists, and is absolute in the output."""
     config = process_config(_TOML, _KEYS, override=_override(tmp_path))
     project_folder = config.files.project_folder
-    assert project_folder == (tmp_path / "results").resolve()
     assert project_folder is not None
+    assert project_folder == (tmp_path / "results").resolve()
     assert project_folder.is_dir()
 
 

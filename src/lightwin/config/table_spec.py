@@ -10,17 +10,6 @@ from typing import Any, Literal
 from lightwin.config.helper import find_path
 from lightwin.config.key_val_conf_spec import KeyValConfSpec
 
-CONFIGURABLE_OBJECTS = (
-    "beam",
-    "beam_calculator",
-    "beam_calculator_post",
-    "design_space",
-    "evaluators",
-    "files",
-    "plots",
-    "wtf",
-)
-
 
 class TableConfSpec:
     """Set specifications for a table, which holds several key-value pairs.

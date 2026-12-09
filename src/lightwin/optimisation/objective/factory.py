@@ -2,7 +2,7 @@
 
 When you implement a new objective preset, also add it to the list of
 implemented presets in :data:`.OBJECTIVE_PRESETS` and
-:mod:`.optimisation.wtf_specs`.
+:mod:`.optimisation.wtf_config`.
 
 .. todo::
     decorator to auto output the variables and constraints?

@@ -11,7 +11,6 @@ from pathlib import Path
 from typing import Any
 
 from lightwin.config.full_config import Config, SimplestConfig
-from lightwin.config.full_specs import ConfSpec
 from lightwin.core.files_config import set_up_files
 
 
@@ -212,68 +211,3 @@ def _user_override_toml_entries(
                     f"{conf_subdict.keys() = }. Setting it anyway..."
                 )
             conf_subdict[key] = val
-
-
-def dict_to_toml(
-    toml_fulldict: dict[str, dict[str, Any]],
-    toml_path: Path,
-    conf_specs: ConfSpec,
-    allow_overwrite: bool = False,
-    original_toml_folder: Path | None = None,
-    **kwargs,
-) -> None:
-    """Write the provided configuration dict to a ``TOML`` file.
-
-    Parameters
-    ----------
-    toml_fulldict :
-        The configuration as a nested dictionary. The keys will be used as
-        table entries.
-    toml_path :
-        Where to save the ``TOML``.
-    conf_specs :
-        Holds the template to be respected. In particular, the type of the
-        values in the different tables.
-    allow_overwrite :
-        If a pre-existing ``TOML`` can be overwritten. The default is False,
-        in which case an error will be raised.
-    original_toml_folder :
-        Where the original ``TOML`` was; this is used to resolve paths
-        relative to this location.
-    kwargs :
-        Keyword arguments passed down to :meth:`.ConfSpec.to_toml_strings`.
-
-    """
-    if _indue_overwritting(toml_path, allow_overwrite):
-        return
-
-    strings = conf_specs.to_toml_strings(
-        toml_fulldict, original_toml_folder=original_toml_folder, **kwargs
-    )
-    with open(toml_path, "w") as f:
-        for dict_entry_string in strings:
-            f.write(dict_entry_string)
-            f.write("\n")
-
-    logger.info(f"New ``TOML`` written in {toml_path}")
-    return
-
-
-def _indue_overwritting(
-    toml_path: Path, allow_overwrite: bool = False
-) -> bool:
-    """Ensure that ``TOML`` will not be overwritten if not wanted."""
-    if not toml_path.exists():
-        return False
-
-    logger.info(
-        f"A .toml already exists at {toml_path = } and may be overwritten."
-    )
-    if not allow_overwrite:
-        logger.error("Overwritting not permitted. Skipping action...")
-        return True
-
-    old = toml_path.with_suffix(".toml.old")
-    logger.info(f"Copying the old one to {old}, just in case...")
-    shutil.copy(toml_path, old)
-    return False

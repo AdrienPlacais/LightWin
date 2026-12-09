@@ -5,7 +5,7 @@ practices to create your own presets in a dedicated module in your project
 folder.
 
 If you want to add your preset to this file, you must also add its key in the
-:mod:`.evaluator.specs`.
+:mod:`.evaluator.config`.
 
 .. todo::
     Only one reference for the existing evaluators. Here or the configuration

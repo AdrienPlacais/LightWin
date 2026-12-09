@@ -7,7 +7,7 @@ import pytest
 
 from lightwin.config import config_manager
 from lightwin.config.full_config import Config
-from lightwin.core import files_config, files_specs
+from lightwin.core import files_config
 
 
 @pytest.fixture(autouse=True)
@@ -18,10 +18,9 @@ def no_logging_setup(monkeypatch: pytest.MonkeyPatch) -> None:
         The ``autouse`` makes it called before every test.
 
     """
-    for module in (files_specs, files_config):
-        monkeypatch.setattr(
-            module, "set_up_logging", lambda *args, **kwargs: None
-        )
+    monkeypatch.setattr(
+        files_config, "set_up_logging", lambda *args, **kwargs: None
+    )
 
 
 @pytest.fixture
