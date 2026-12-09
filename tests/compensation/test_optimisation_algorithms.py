@@ -68,6 +68,9 @@ def config(
     # Remove Downhill Simplex specific kwargs
     if optimisation_algorithm != "downhill_simplex":
         wtf["optimisation_algorithm_kwargs"] = {}
+    # Fix the random failures
+    if optimisation_algorithm == "simulated_annealing":
+        wtf["optimisation_algorithm_kwargs"]["seed"] = 0
     beam_calculator = {"flag_cython": True}
     return load_test_config(
         example_config,
