@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from lightwin.beam_calculation.beam_calculator import BeamCalculator
-from lightwin.config.config_manager import load_config
+from lightwin.config.config_manager import process_config
 from lightwin.config.full_config import Config
 from lightwin.core.accelerator.accelerator import Accelerator
 from lightwin.failures.fault_scenario import (
@@ -28,7 +28,7 @@ def load_test_config(
 
     """
     files = {"project_folder": out_folder} | override.pop("files", {})
-    return load_config(
+    return process_config(
         path,
         keys,
         warn_mismatch=warn_mismatch,

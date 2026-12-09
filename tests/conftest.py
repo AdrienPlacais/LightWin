@@ -31,7 +31,7 @@ def load(tmp_path_factory: pytest.TempPathFactory) -> Callable[..., Config]:
     def _load(path: Path, keys: dict[str, str], **override: dict) -> Config:
         out = tmp_path_factory.mktemp("tmp")
         files = {"project_folder": out} | override.pop("files", {})
-        return config_manager.load_config(
+        return config_manager.process_config(
             path, keys, override={"files": files, **override}
         )
 

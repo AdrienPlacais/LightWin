@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 
 from lightwin.beam_calculation.envelope_1d.envelope_1d import Envelope1D
-from lightwin.config.config_manager import load_config
+from lightwin.config.config_manager import process_config
 from lightwin.config.full_config import Config
 from lightwin.ui import workflow_setup
 from lightwin.ui.workflow_setup import _plot, set_up_solvers
@@ -34,7 +34,7 @@ def _override(tmp_path: Path) -> dict[str, dict[str, Any]]:
 @pytest.fixture
 def config(tmp_path: Path) -> Config:
     """Give a validated configuration."""
-    return load_config(_TOML, _KEYS, override=_override(tmp_path))
+    return process_config(_TOML, _KEYS, override=_override(tmp_path))
 
 
 def test_load_config_returns_the_model(config: Config) -> None:
@@ -85,7 +85,7 @@ def test_plots_receive_the_plots_tables(
             plots=plots, **kwargs
         ),
     )
-    config = load_config(
+    config = process_config(
         _TOML, _KEYS | {"plots": "plots_minimal"}, override=_override(tmp_path)
     )
     _plot(config, {}, fault_scenarios=[])

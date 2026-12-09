@@ -15,7 +15,7 @@ from lightwin.beam_calculation.beam_calculator import BeamCalculator
 from lightwin.beam_calculation.simulation_output.simulation_output import (
     SimulationOutput,
 )
-from lightwin.config.config_manager import load_config
+from lightwin.config.config_manager import process_config
 from lightwin.config.full_config import Config
 from lightwin.constants import example_config
 from lightwin.core.accelerator.accelerator import Accelerator
@@ -74,7 +74,7 @@ def config(
         "files": {"project_folder": out_folder},
         "design_space": {"design_space_preset": design_space_preset},
     }
-    return load_config(
+    return process_config(
         example_config, config_keys, warn_mismatch=True, override=override
     )
 

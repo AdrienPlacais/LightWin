@@ -5,7 +5,6 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import numpy as np
 import pytest
 from pydantic import ValidationError
 
@@ -39,7 +38,7 @@ def _tables(config_keys: dict[str, str]) -> dict[str, dict[str, Any]]:
 
 
 def _validate(config_keys: dict[str, str]) -> Config:
-    """Validate a selection of tables, as ``load_config`` will."""
+    """Validate a selection of tables, as ``process_config`` will."""
     return Config.model_validate(
         _tables(config_keys), context={"toml_folder": _FOLDER}
     )
@@ -133,15 +132,3 @@ def test_config_is_frozen() -> None:
     config = _validate(_BASE)
     with pytest.raises(ValidationError):
         config.beam = config.beam
-
-
-def _assert_same(new: Any, old: Any, where: str) -> None:
-    """Compare a value of the new path with the one of the old path."""
-    if isinstance(old, np.ndarray):
-        np.testing.assert_allclose(new, old, err_msg=where)
-    elif isinstance(old, dict):
-        assert old.keys() <= new.keys(), where
-        for key, value in old.items():
-            _assert_same(new[key], value, f"{where}.{key}")
-    else:
-        assert new == old, where

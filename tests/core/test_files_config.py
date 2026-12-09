@@ -22,7 +22,7 @@ def files_toml(tmp_path: Path) -> dict[str, Any]:
 
 
 def _build(table: dict[str, Any], toml_folder: Path) -> FilesConfig:
-    """Validate a table and set up the files, as ``load_config`` will."""
+    """Validate a table and set up the files, as ``process_config`` will."""
     files = FilesConfig.model_validate(
         table, context={"toml_folder": toml_folder}
     )

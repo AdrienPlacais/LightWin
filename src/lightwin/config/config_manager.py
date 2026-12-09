@@ -23,7 +23,7 @@ class InvalidTomlSyntaxError(ValueError):
     """Custom exception raised for invalid ``TOML`` syntax."""
 
 
-def load_config(
+def process_config(
     toml_path: Path | str | Traversable,
     config_keys: dict[str, str],
     warn_mismatch: bool = False,
