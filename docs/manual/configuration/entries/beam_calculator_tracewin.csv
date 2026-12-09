@@ -30,10 +30,10 @@ evo.)",❌,
 `eln2`,`float`,Input ZZ’ emittance (mm.mrad) of second beam.,❌,
 `emit_e_limit`,`float`,"Particle is excluded form emit.
 
-calculation if |W-Ws|/ Ws > emit_e_limit",❌,
+calculation if abs(W-Ws)/ Ws > emit_e_limit",❌,
 `emit_p_limit`,`float`,"Particle is excluded form emit.
 
-calculation if |Ф- Фs| > emit_p_limit",❌,
+calculation if abs(Ф- Фs) > emit_p_limit",❌,
 `energy1`,`float`,Input kinetic energy (MeV) of main beam.,❌,
 `energy2`,`float`,Input kinetic energy (MeV) of second beam.,❌,
 `etnx1`,`float`,Input XX’ emittance (mm.mrad) of main beam.,❌,
@@ -46,8 +46,8 @@ calculation if |Ф- Фs| > emit_p_limit",❌,
 `input_dist_type`,`int`,"Input distribution type from 1 to 5, see GUI menu.",❌,
 `long_dist_mask`,`int`,"Mask of the longitudinal input distribution from 1 to 7, see GUI
 menu.",❌,
-`lost_e_limit`,`float`,Particle is lost if |W-Ws| > lost_e_limit.,❌,
-`lost_p_limit`,`float`,Particle is lost if |Ф- Ф s| > lost_p_limit.,❌,
+`lost_e_limit`,`float`,Particle is lost if abs(W-Ws) > lost_e_limit.,❌,
+`lost_p_limit`,`float`,Particle is lost if abs(Ф- Ф s) > lost_p_limit.,❌,
 `mass1`,`float`,Input beam mass (eV) of main beam.,❌,
 `mass2`,`float`,Input beam mass (eV) of second beam.,❌,
 `nbr_part1`,`int`,Number of particle of main beam.,❌,

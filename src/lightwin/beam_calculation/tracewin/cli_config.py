@@ -107,14 +107,14 @@ class TraceWinCli(Table):
     emit_e_limit: float | None = None
     """Particle is excluded form emit.
 
-    calculation if |W-Ws|/ Ws > emit_e_limit
+    calculation if abs(W-Ws)/ Ws > emit_e_limit
 
     """
 
     emit_p_limit: float | None = None
     """Particle is excluded form emit.
 
-    calculation if |Ф- Фs| > emit_p_limit
+    calculation if abs(Ф- Фs) > emit_p_limit
 
     """
 
@@ -153,10 +153,10 @@ class TraceWinCli(Table):
     menu."""
 
     lost_e_limit: float | None = None
-    """Particle is lost if |W-Ws| > lost_e_limit."""
+    """Particle is lost if abs(W-Ws) > lost_e_limit."""
 
     lost_p_limit: float | None = None
-    """Particle is lost if |Ф- Ф s| > lost_p_limit."""
+    """Particle is lost if abs(Ф- Ф s) > lost_p_limit."""
 
     mass1: float | None = None
     """Input beam mass (eV) of main beam."""
